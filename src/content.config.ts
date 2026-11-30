@@ -10,11 +10,15 @@ import { z } from 'astro/zod';
 
 const hex = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
 const textoOpcional = z.string().nullish().transform((v) => (v?.trim() ? v.trim() : undefined));
-/** Número opcional (Keystatic guarda null si el campo está vacío). */
+/**
+ * Número opcional. Keystatic guarda null si el campo está vacío y, a veces,
+ * «.nan» si se escribió algo que no era un número: ambos cuentan como vacío
+ * (así un dato mal escrito nunca rompe la compilación de la web).
+ */
 const numeroOpcional = z
-  .number()
+  .union([z.number(), z.nan()])
   .nullish()
-  .transform((v) => (v == null || !(v > 0) ? undefined : v));
+  .transform((v) => (v == null || !Number.isFinite(v) || !(v > 0) ? undefined : v));
 /** Alto × ancho en cm; solo si están los dos. */
 const medidasCm = z
   .object({ alto: numeroOpcional, ancho: numeroOpcional })

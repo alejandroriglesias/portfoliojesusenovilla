@@ -97,7 +97,7 @@ const estado = d.estado !== 'sin-indicar' ? ESTADOS[d.estado] : undefined;
 
 // Datos técnicos (<dl>): solo los que están rellenos.
 const ficha = datosTecnicos(d, { tecnica: nombreConcreto, esGrabado, edicion });
-const hayMedidas = ficha.some((f) => f.dt.includes('alto × ancho'));
+const hayMedidas = ficha.some((f) => f.dt.includes('largo × ancho'));
 
 // Un texto pendiente entre [corchetes] no se publica.
 const tieneDescripcion = !!obra.body?.trim() && !esMarcador(obra.body.trim());
@@ -253,7 +253,7 @@ const jsonLd = Astro.site
               )
             }
           </dl>
-          {hayMedidas && <p class="cartela__nota">Medidas en centímetros: alto × ancho.</p>}
+          {hayMedidas && <p class="cartela__nota">Medidas en centímetros: largo × ancho.</p>}
           {
             d.paleta && (
               <div class="cartela__colores">

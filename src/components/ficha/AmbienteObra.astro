@@ -10,7 +10,7 @@
  * - Realismo: encima de la obra se superpone la propia foto en «multiplicar»
  *   (las sombras y la luz de la habitación cruzan también el cuadro) y la
  *   sombra arrojada sigue la luz de cada estancia.
- * - Papel: marco negro fino, paspartú y reflejo de cristal. Lienzo: canto.
+ * - Papel: marco fino de roble medio-claro, paspartú y reflejo de cristal. Lienzo: canto.
  */
 import { getImage } from 'astro:assets';
 import { ESTANCIAS } from './estancias';
@@ -225,10 +225,26 @@ const inicial = candidatas[semilla % candidatas.length];
     object-fit: cover;
   }
 
-  /* Papel: marco negro fino con bisel, paspartú y cristal */
+  /* Papel: marco fino de roble medio-claro (veta suave y bisel con luz), paspartú y cristal */
   .ambiente--papel .cuadro {
     padding: calc(var(--marco) * 1em);
-    background: linear-gradient(135deg, #3b3835, #141312 45%, #201e1c);
+    background:
+      linear-gradient(135deg, rgba(255, 246, 228, 0.28), transparent 38%, transparent 62%, rgba(70, 42, 16, 0.22)),
+      repeating-linear-gradient(
+        92deg,
+        rgba(118, 78, 38, 0.13) 0 1px,
+        transparent 1px 4px,
+        rgba(255, 238, 210, 0.08) 4px 6px,
+        transparent 6px 11px,
+        rgba(118, 78, 38, 0.08) 11px 12px,
+        transparent 12px 17px
+      ),
+      linear-gradient(90deg, #c9a377, #b98f60 35%, #c79e6e 62%, #b68a5b);
+    box-shadow:
+      var(--s1),
+      var(--s2),
+      inset 0 0 0 1px rgba(92, 60, 28, 0.35),
+      inset 0.08em 0.08em 0 rgba(255, 244, 222, 0.35);
   }
   .ambiente--papel .cuadro__obra {
     padding: calc(var(--paspartu) * 1em);

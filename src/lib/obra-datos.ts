@@ -1,6 +1,6 @@
 /**
  * Datos técnicos de una obra ya «listos para mostrar»: medidas (siempre
- * «alto × ancho cm»), papel, marco… y el título y la descripción para
+ * «largo × ancho cm»), papel, marco… y el título y la descripción para
  * buscadores. Un dato vacío o entre [corchetes] no aparece nunca.
  */
 import type { Obra } from './contenido';
@@ -77,9 +77,9 @@ export function datosTecnicos(
   const filas: (Dato | undefined)[] = [
     { dt: 'Técnica', dd: o.tecnica },
     d.anio ? { dt: 'Año', dd: String(d.anio) } : undefined,
-    d.medidasImagen ? { dt: o.esGrabado ? 'Huella (alto × ancho)' : 'Medidas (alto × ancho)', dd: medidasTexto(d.medidasImagen) } : undefined,
-    d.medidasPapel ? { dt: 'Papel (alto × ancho)', dd: medidasTexto(d.medidasPapel) } : undefined,
-    libres ? { dt: 'Medidas (alto × ancho)', dd: medidasTexto(libres) } : undefined,
+    d.medidasImagen ? { dt: o.esGrabado ? 'Huella (largo × ancho)' : 'Medidas (largo × ancho)', dd: medidasTexto(d.medidasImagen) } : undefined,
+    d.medidasPapel ? { dt: 'Papel (largo × ancho)', dd: medidasTexto(d.medidasPapel) } : undefined,
+    libres ? { dt: 'Medidas (largo × ancho)', dd: medidasTexto(libres) } : undefined,
     !libres && !d.medidasImagen && !d.medidasPapel && limpio(d.medidas) ? { dt: 'Medidas', dd: limpio(d.medidas)! } : undefined,
     papelTexto(d) ? { dt: 'Papel', dd: papelTexto(d)! } : limpio(d.soporte) ? { dt: o.esGrabado ? 'Papel' : 'Soporte', dd: limpio(d.soporte)! } : undefined,
     marco ? { dt: 'Enmarcada', dd: marco } : undefined,

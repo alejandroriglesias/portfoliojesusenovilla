@@ -70,6 +70,58 @@ const textoEnriquecido = (label: string, carpeta: string, description?: string) 
     },
   });
 
+/**
+ * Lista de obras del panel (parche propio sobre Keystatic, ver
+ * patches/@keystatic+core+0.6.10.patch): ordenada por año, de la más antigua
+ * a la más reciente, con el año en la primera columna y filtros por año y técnica.
+ */
+interface FiltroListado {
+  etiqueta: string;
+  todos: string;
+  valor: (datos: any) => string | string[];
+  opciones: { label: string; value: string }[] | ((datos: any[]) => { label: string; value: string }[]);
+}
+interface Listado {
+  orden?: { column: string; direction: 'ascending' | 'descending' };
+  slugAlFinal?: boolean;
+  etiquetaFiltros?: string;
+  filtros?: FiltroListado[];
+}
+const conListado = <T extends object>(coleccion: T, listado: Listado) => Object.assign(coleccion, { listado });
+
+const LISTADO_OBRAS: Listado = {
+  orden: { column: 'anio', direction: 'ascending' },
+  slugAlFinal: true,
+  etiquetaFiltros: 'Filtrar por',
+  filtros: [
+    {
+      etiqueta: 'Año',
+      todos: 'Todos los años',
+      valor: (d) => (d.anio ? String(d.anio) : 'sin-anio'),
+      opciones: (datos) => {
+        const anios = [...new Set(datos.map((d) => (d.anio ? String(d.anio) : '')).filter(Boolean))].sort();
+        const sinAnio = datos.some((d) => !d.anio);
+        return [...anios.map((a) => ({ label: a, value: a })), ...(sinAnio ? [{ label: 'Sin año', value: 'sin-anio' }] : [])];
+      },
+    },
+    {
+      etiqueta: 'Técnica',
+      todos: 'Todas las técnicas',
+      valor: (d) => {
+        const t = d.tecnica;
+        if (!t) return [];
+        return t.discriminant === 'grabado' && t.value?.subtecnica ? ['grabado', `grabado/${t.value.subtecnica}`] : [t.discriminant];
+      },
+      opciones: [
+        { label: 'Óleo', value: 'oleo' },
+        { label: 'Acuarela', value: 'acuarela' },
+        { label: 'Grabado (todas)', value: 'grabado' },
+        ...SUBTECNICAS.map((s) => ({ label: `Grabado · ${s.label}`, value: `grabado/${s.value}` })),
+      ],
+    },
+  ],
+};
+
 export default config({
   // Cada guardado desde el panel es un commit en la rama principal del repositorio;
   // Cloudflare detecta el cambio y vuelve a publicar la web (1–2 minutos).
@@ -87,13 +139,13 @@ export default config({
 
   collections: {
     // ======================= OBRAS =======================
-    obras: collection({
+    obras: conListado(collection({
       label: 'Obras',
       slugField: 'titulo',
       path: 'src/content/obras/*',
       format: { contentField: 'descripcion' },
       entryLayout: 'form',
-      columns: ['titulo', 'anio', 'publicada'],
+      columns: ['anio', 'titulo', 'publicada'],
       previewUrl: '/obra/{slug}',
       schema: {
         titulo: fields.slug({
@@ -115,6 +167,11 @@ export default config({
           label: 'Serie',
           description: 'Opcional. La serie a la que pertenece la obra (se crean en «Series»).',
           collection: 'series',
+        }),
+        orden: fields.integer({
+          label: 'Orden',
+          description: 'Las obras con número menor aparecen antes.',
+          defaultValue: 100,
         }),
         tecnica: fields.conditional(
           fields.select({
@@ -158,7 +215,7 @@ export default config({
         }),
         medidasImagen: fields.object(
           {
-            alto: fields.number({ label: 'Alto (cm)', validation: { min: 0 } }),
+            alto: fields.number({ label: 'Largo (cm)', validation: { min: 0 } }),
             ancho: fields.number({ label: 'Ancho (cm)', validation: { min: 0 } }),
           },
           {
@@ -169,7 +226,7 @@ export default config({
         ),
         medidasPapel: fields.object(
           {
-            alto: fields.number({ label: 'Alto (cm)', validation: { min: 0 } }),
+            alto: fields.number({ label: 'Largo (cm)', validation: { min: 0 } }),
             ancho: fields.number({ label: 'Ancho (cm)', validation: { min: 0 } }),
           },
           {
@@ -180,7 +237,7 @@ export default config({
         ),
         medidas: fields.text({
           label: 'Medidas (texto libre)',
-          description: 'Solo si no rellenas las medidas en números de arriba. «alto × ancho cm», p. ej. «40 × 30 cm».',
+          description: 'Solo si no rellenas las medidas en números de arriba. «largo × ancho cm», p. ej. «40 × 30 cm».',
         }),
         papel: fields.object(
           {
@@ -207,7 +264,7 @@ export default config({
         enmarcado: fields.conditional(fields.checkbox({ label: 'Se entrega enmarcada', defaultValue: false }), {
           true: fields.object(
             {
-              alto: fields.number({ label: 'Alto del marco (cm)', validation: { min: 0 } }),
+              alto: fields.number({ label: 'Largo del marco (cm)', validation: { min: 0 } }),
               ancho: fields.number({ label: 'Ancho del marco (cm)', validation: { min: 0 } }),
               paspartu: fields.checkbox({ label: 'Con paspartú', defaultValue: false }),
             },
@@ -352,11 +409,6 @@ export default config({
           description: 'Aparece en la portada.',
           defaultValue: false,
         }),
-        orden: fields.integer({
-          label: 'Orden',
-          description: 'Las obras con número menor aparecen antes.',
-          defaultValue: 100,
-        }),
         ejemplo: fields.checkbox({
           label: 'Imagen de ejemplo (no publicar)',
           description: 'Marcada = imagen generada solo para desarrollo. Estas obras NO se publican en la web.',
@@ -368,7 +420,7 @@ export default config({
           multiline: true,
         }),
       },
-    }),
+    }), LISTADO_OBRAS),
 
     // ======================= SERIES =======================
     series: collection({

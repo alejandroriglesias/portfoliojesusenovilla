@@ -1,0 +1,136 @@
+diff --git a/node_modules/@keystatic/core/dist/keystatic-core-ui.js b/node_modules/@keystatic/core/dist/keystatic-core-ui.js
+index d16d2e0..5c6e664 100644
+--- a/node_modules/@keystatic/core/dist/keystatic-core-ui.js
++++ b/node_modules/@keystatic/core/dist/keystatic-core-ui.js
+@@ -1030,13 +1030,16 @@ function CollectionTable(props) {
+   const currentBranch = useCurrentBranch();
+   let isLocalMode = isLocalConfig(props.config);
+   let router = useRouter();
+-  let [sortDescriptor, setSortDescriptor] = useState({
++  const collection = props.config.collections[props.collection];
++  // [parche jesusenovilla] Listado configurable: orden inicial, slug al final y filtros.
++  const listado = collection.listado || {};
++  let [sortDescriptor, setSortDescriptor] = useState(listado.orden || {
+     column: SLUG,
+     direction: 'ascending'
+   });
++  let [filtrosListado, setFiltrosListado] = useState({});
+   let hideStatusColumn = isLocalMode || currentBranch === (repoInfo === null || repoInfo === void 0 ? void 0 : repoInfo.defaultBranch);
+   const baseCommit = useBaseCommit();
+-  const collection = props.config.collections[props.collection];
+   const entriesWithStatus = useMemo(() => {
+     const defaultEntries = new Map(getEntriesInCollectionWithTreeKey(props.config, props.collection, props.trees.default.tree).map(x => [x.slug, x.key]));
+     return getEntriesInCollectionWithTreeKey(props.config, props.collection, props.trees.current.tree).map(entry => {
+@@ -1105,8 +1108,13 @@ function CollectionTable(props) {
+     });
+   }, [entriesWithStatus, mainFiles]);
+   const filteredItems = useMemo(() => {
+-    return entriesWithData.filter(item => item.name.toLowerCase().includes(searchTerm.toLowerCase()));
+-  }, [entriesWithData, searchTerm]);
++    return entriesWithData.filter(item => item.name.toLowerCase().includes(searchTerm.toLowerCase()) && (listado.filtros || []).every((filtro, i) => {
++      const elegido = filtrosListado[i];
++      if (!elegido) return true;
++      if (!item.data) return false;
++      return [].concat(filtro.valor(item.data)).map(String).includes(elegido);
++    }));
++  }, [entriesWithData, searchTerm, filtrosListado, listado]);
+   const sortedItems = useMemo(() => {
+     return [...filteredItems].sort((a, b) => {
+       const readCol = (row, other) => {
+@@ -1118,10 +1126,12 @@ function CollectionTable(props) {
+         if (sortDescriptor.column === STATUS) {
+           return row.status;
+         }
+-        return (_other = other === null || other === void 0 ? void 0 : other[sortDescriptor.column]) !== null && _other !== void 0 ? _other : row.name;
++        _other = other === null || other === void 0 ? void 0 : other[sortDescriptor.column];
++        if (listado.orden && (_other === null || _other === void 0 || _other === '')) return sortDescriptor.direction === 'ascending' ? '\uffff' : '';
++        return _other !== null && _other !== void 0 ? _other : row.name;
+       };
+       const other_0 = mainFiles.kind === 'loaded' ? mainFiles.data : undefined;
+-      return sortBy(sortDescriptor.direction, readCol(a, other_0 === null || other_0 === void 0 ? void 0 : other_0.get(a.name)), readCol(b, other_0 === null || other_0 === void 0 ? void 0 : other_0.get(b.name)));
++      return sortBy(sortDescriptor.direction, readCol(a, other_0 === null || other_0 === void 0 ? void 0 : other_0.get(a.name)), readCol(b, other_0 === null || other_0 === void 0 ? void 0 : other_0.get(b.name))) || (listado.orden ? a.name.localeCompare(b.name) : 0);
+     });
+   }, [collection, filteredItems, mainFiles, sortDescriptor.column, sortDescriptor.direction]);
+   const columns = useMemo(() => {
+@@ -1132,16 +1142,19 @@ function CollectionTable(props) {
+         key: STATUS,
+         minWidth: 32,
+         width: 32
+-      }]), {
++      }]), ...(listado.slugAlFinal ? [] : [{
+         name: 'Slug',
+         key: SLUG
+-      }, ...collection.columns.map(column => {
++      }]), ...collection.columns.map(column => {
+         const schema_0 = collection.schema[column];
+         return {
+           name: 'label' in schema_0 && schema_0.label || column,
+           key: column
+         };
+-      })];
++      }), ...(listado.slugAlFinal ? [{
++        name: 'Slug',
++        key: SLUG
++      }] : [])];
+     }
+     return hideStatusColumn ? [{
+       name: 'Name',
+@@ -1156,7 +1169,31 @@ function CollectionTable(props) {
+       key: SLUG
+     }];
+   }, [collection, hideStatusColumn]);
+-  return /*#__PURE__*/jsxs(TableView, {
++  const filtrosDeListado = listado.filtros || [];
++  const barraFiltros = filtrosDeListado.length ? /*#__PURE__*/jsxs("div", {
++    style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 16px', margin: '16px 0 0', paddingInline: 'max(12px, calc(4vw - 8px))', fontSize: 14, fontFamily: 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif' },
++    children: [/*#__PURE__*/jsx("span", { style: { fontWeight: 600 }, children: listado.etiquetaFiltros || 'Filtrar por' }), ...filtrosDeListado.map((filtro_0, i_0) => {
++      let opciones = typeof filtro_0.opciones === 'function' ? filtro_0.opciones(entriesWithData.map(e => e.data).filter(Boolean)) : filtro_0.opciones || [];
++      return /*#__PURE__*/jsxs("label", {
++        style: { display: 'inline-flex', alignItems: 'center', gap: 8 },
++        children: [/*#__PURE__*/jsx("span", { style: { opacity: 0.75 }, children: filtro_0.etiqueta }), /*#__PURE__*/jsxs("select", {
++          value: filtrosListado[i_0] || '',
++          onChange: e_0 => {
++            const v = e_0.target.value;
++            setFiltrosListado(prev => ({ ...prev, [i_0]: v }));
++          },
++          style: { font: 'inherit', color: 'inherit', background: 'transparent', padding: '6px 10px', border: '1px solid rgba(127,127,127,0.45)', borderRadius: 6, minWidth: 140 },
++          children: [/*#__PURE__*/jsx("option", { value: '', children: filtro_0.todos || 'Todos' }), ...opciones.map(o => /*#__PURE__*/jsx("option", { value: String(o.value), children: o.label }, String(o.value)))]
++        })]
++      }, 'filtro' + i_0);
++    }), /*#__PURE__*/jsx("span", { style: { opacity: 0.6 }, children: sortedItems.length + ' de ' + entriesWithData.length }), Object.values(filtrosListado).some(Boolean) ? /*#__PURE__*/jsx("button", {
++      type: 'button',
++      onClick: () => setFiltrosListado({}),
++      style: { font: 'inherit', color: 'inherit', background: 'transparent', border: 0, textDecoration: 'underline', cursor: 'pointer', padding: 0 },
++      children: 'Quitar filtros'
++    }) : null]
++  }) : null;
++  const tablaListado = /*#__PURE__*/jsxs(TableView, {
+     "aria-labelledby": "page-title",
+     selectionMode: "none",
+     onSortChange: setSortDescriptor,
+@@ -1235,7 +1272,7 @@ function CollectionTable(props) {
+         }, SLUG + item_0.name);
+         if ((_collection$columns3 = collection.columns) !== null && _collection$columns3 !== void 0 && _collection$columns3.length) {
+           return /*#__PURE__*/jsx(Row, {
+-            children: [...(hideStatusColumn ? [] : [statusCell]), nameCell, ...collection.columns.map(column_0 => {
++            children: [...(hideStatusColumn ? [] : [statusCell]), ...(listado.slugAlFinal ? [] : [nameCell]), ...collection.columns.map(column_0 => {
+               var _item_0$data;
+               let val;
+               val = (_item_0$data = item_0.data) === null || _item_0$data === void 0 ? void 0 : _item_0$data[column_0];
+@@ -1251,7 +1288,7 @@ function CollectionTable(props) {
+                   children: val
+                 })
+               }, column_0 + item_0.name);
+-            })]
++            }), ...(listado.slugAlFinal ? [nameCell] : [])]
+           }, 'key:' + item_0.name);
+         }
+         return hideStatusColumn ? /*#__PURE__*/jsx(Row, {
+@@ -1262,6 +1299,7 @@ function CollectionTable(props) {
+       }
+     })]
+   });
++  return barraFiltros ? /*#__PURE__*/jsxs(Fragment, { children: [barraFiltros, tablaListado] }) : tablaListado;
+ }
+ function getItemPath(basePath, collection, key) {
+   return `${basePath}/collection/${encodeURIComponent(collection)}/item/${encodeURIComponent(key)}`;
