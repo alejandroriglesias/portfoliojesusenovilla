@@ -4,7 +4,7 @@ import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TarjetaObra from '../../components/obra/TarjetaObra.astro';
 import SobreLaTecnica from '../../components/ficha/SobreLaTecnica.astro';
-import { etiquetaTecnica, getObrasDeTecnica, getTecnicas, type Tecnica } from '../../lib/contenido';
+import { esMarcador, etiquetaTecnica, getObrasDeTecnica, getTecnicas, type Tecnica } from '../../lib/contenido';
 import { coleccionJsonLd, migasJsonLd } from '../../lib/datos-estructurados';
 
 export const getStaticPaths = (async () => {
@@ -61,7 +61,7 @@ const jsonLd = Astro.site
         <p class="etiqueta">{esGrabado ? 'Técnica de grabado' : 'Técnica'} · {obras.length} {obras.length === 1 ? 'obra' : 'obras'}</p>
         <h1 id="tecnica-h1" class="cab__h1" style={`--n: ${nombrePlural.length + 1}`} data-ajustar>{nombrePlural}<span class="acento">.</span></h1>
       </div>
-      {t.resumen && <p class="cab__resumen">{t.resumen}</p>}
+      {t.resumen && !esMarcador(t.resumen) && <p class="cab__resumen">{t.resumen}</p>}
     </div>
 
     {

@@ -34,6 +34,8 @@ export const SUBTECNICAS = [
   { label: 'Alcograbado', value: 'alcograbado' },
   { label: 'Zieglerografía', value: 'zieglerografia' },
   { label: 'Stock-gum', value: 'stock-gum' },
+  { label: 'A la cera', value: 'a-la-cera' },
+  { label: 'Barniz', value: 'barniz' },
 ] as const;
 
 const imagenObra = (label: string, description?: string, required = false) =>

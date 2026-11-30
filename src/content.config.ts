@@ -35,6 +35,8 @@ const SUBTECNICAS = [
   'alcograbado',
   'zieglerografia',
   'stock-gum',
+  'a-la-cera',
+  'barniz',
 ] as const;
 
 /**

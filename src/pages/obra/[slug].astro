@@ -103,7 +103,7 @@ const hayMedidas = ficha.some((f) => f.dt.includes('largo × ancho'));
 const tieneDescripcion = !!obra.body?.trim() && !esMarcador(obra.body.trim());
 const entradilla = d.entradilla && !esMarcador(d.entradilla) ? d.entradilla : undefined;
 const { Content: Descripcion } = await render(obra);
-const tieneTecnica = !!tecnicaConcreta?.body?.trim();
+const tieneTecnica = !!tecnicaConcreta?.body?.trim() && !esMarcador(tecnicaConcreta.body.trim());
 const { Content: TextoTecnica } = tecnicaConcreta ? await render(tecnicaConcreta) : { Content: null };
 
 // Serie y obras relacionadas (misma serie primero, después misma técnica).

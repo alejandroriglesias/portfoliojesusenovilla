@@ -1,7 +1,7 @@
 ---
 /** Bloque negro «Sobre la técnica» de la ficha v2. */
 import { render } from 'astro:content';
-import type { Tecnica } from '../../lib/contenido';
+import { esMarcador, type Tecnica } from '../../lib/contenido';
 
 interface Props {
   tecnica: Tecnica;
@@ -11,7 +11,8 @@ interface Props {
 }
 
 const { tecnica, numero = '(03)', enlace = true } = Astro.props;
-const tieneTexto = !!tecnica.body?.trim();
+// Un texto pendiente entre [corchetes] no se publica.
+const tieneTexto = !!tecnica.body?.trim() && !esMarcador(tecnica.body.trim());
 const { Content } = await render(tecnica);
 
 // Titular con la última palabra en color de acento.
