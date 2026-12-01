@@ -38,6 +38,35 @@ const bruto = { w: ancho + 2 * (PASPARTU + MARCO), h: alto + 2 * (PASPARTU + MAR
 
 const r = (x: number) => +x.toFixed(4);
 
+/**
+ * Tono del marco de roble según la pared: que se distinga sin destacar.
+ * Pared clara → roble medio (algo más oscuro que la pared); pared media o
+ * gris → roble claro (más claro que la pared); pared beige cálida (se
+ * confundiría con el roble claro) → roble medio.
+ */
+function maderaPara(pared: string) {
+  const [R, G, B] = [1, 3, 5].map((i) => parseInt(pared.slice(i, i + 2), 16) / 255);
+  const max = Math.max(R, G, B);
+  const min = Math.min(R, G, B);
+  const l = (max + min) / 2;
+  const s = max === min ? 0 : (max - min) / (l > 0.5 ? 2 - max - min : max + min);
+  let h = 0;
+  if (max !== min) h = (max === R ? (G - B) / (max - min) + (G < B ? 6 : 0) : max === G ? (B - R) / (max - min) + 2 : (R - G) / (max - min) + 4) * 60;
+  const calida = h >= 15 && h <= 55 && s > 0.15;
+  const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
+  const L = calida ? clamp(l - 0.16, 0.48, 0.56) : l >= 0.7 ? clamp(l - 0.24, 0.5, 0.58) : clamp(l + 0.13, 0.66, 0.74);
+  const S = L > 0.62 ? 38 : 44;
+  const c = (dl: number, hue = 32, sat = S) => `hsl(${hue} ${sat}% ${Math.round((L + dl) * 1000) / 10}%)`;
+  return [
+    `--madera-1: ${c(0.05, 34)}`,
+    `--madera-2: ${c(-0.02, 31)}`,
+    `--madera-3: ${c(0.03, 33)}`,
+    `--madera-4: ${c(-0.03, 30)}`,
+    `--madera-veta: hsl(28 45% ${Math.round((L - 0.22) * 100)}% / 0.14)`,
+    `--madera-filo: hsl(28 45% ${Math.round((L - 0.3) * 100)}% / 0.38)`,
+  ].join('; ');
+}
+
 const capas = await Promise.all(
   ESTANCIAS.map(async (e) => {
     const W = e.foto.width;
@@ -87,6 +116,7 @@ const capas = await Promise.all(
       `--luz-op: ${e.luz.opacidad}`,
       `--luz-brillo: ${e.luz.brillo}`,
       `--luz-contraste: ${e.luz.contraste}`,
+      maderaPara(e.pared),
     ].join('; ');
 
     const cabe = reduccion === 1;
@@ -225,25 +255,33 @@ const inicial = candidatas[semilla % candidatas.length];
     object-fit: cover;
   }
 
-  /* Papel: marco fino de roble medio-claro (veta suave y bisel con luz), paspartú y cristal */
+  /* Papel: marco fino de roble (veta suave y bisel con luz), paspartú y cristal.
+     El tono (--madera-*) se calcula para cada estancia según el color de su
+     pared (maderaPara); los valores de aquí son el roble medio-claro por defecto. */
   .ambiente--papel .cuadro {
     padding: calc(var(--marco) * 1em);
     background:
       linear-gradient(135deg, rgba(255, 246, 228, 0.28), transparent 38%, transparent 62%, rgba(70, 42, 16, 0.22)),
       repeating-linear-gradient(
         92deg,
-        rgba(118, 78, 38, 0.13) 0 1px,
+        var(--madera-veta, rgba(118, 78, 38, 0.13)) 0 1px,
         transparent 1px 4px,
         rgba(255, 238, 210, 0.08) 4px 6px,
         transparent 6px 11px,
-        rgba(118, 78, 38, 0.08) 11px 12px,
+        var(--madera-veta, rgba(118, 78, 38, 0.08)) 11px 12px,
         transparent 12px 17px
       ),
-      linear-gradient(90deg, #c9a377, #b98f60 35%, #c79e6e 62%, #b68a5b);
+      linear-gradient(
+        90deg,
+        var(--madera-1, #c9a377),
+        var(--madera-2, #b98f60) 35%,
+        var(--madera-3, #c79e6e) 62%,
+        var(--madera-4, #b68a5b)
+      );
     box-shadow:
       var(--s1),
       var(--s2),
-      inset 0 0 0 1px rgba(92, 60, 28, 0.35),
+      inset 0 0 0 1px var(--madera-filo, rgba(92, 60, 28, 0.35)),
       inset 0.08em 0.08em 0 rgba(255, 244, 222, 0.35);
   }
   .ambiente--papel .cuadro__obra {

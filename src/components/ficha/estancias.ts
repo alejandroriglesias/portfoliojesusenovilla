@@ -17,6 +17,8 @@
  * - sombra: dos sombras [x, y, desenfoque, opacidad] en cm, según la luz.
  * - luz: la foto en «multiplicar» sobre la obra (sombras y luz reales).
  * - canto: lado del bastidor que ve la cámara (según dónde cuelga la obra).
+ * - pared: color medio de la pared donde cuelga la obra (medido en la foto con
+ *   sharp); con él se elige el tono del marco de madera (ver AmbienteObra).
  */
 import salon from '../../assets/ambiente/salon.jpg';
 import sillaThonet from '../../assets/ambiente/silla-thonet.jpg';
@@ -42,6 +44,8 @@ export interface Estancia {
   sombra: [Sombra, Sombra];
   luz: { opacidad: number; brillo: number; contraste: number };
   canto: 'izq' | 'der' | 'no';
+  /** Color medio de la pared detrás de la obra (#rrggbb). */
+  pared: string;
   credito: { autor: string; url: string };
 }
 
@@ -62,6 +66,7 @@ export const ESTANCIAS: Estancia[] = [
     ],
     luz: { opacidad: 0.75, brillo: 1.12, contraste: 1.08 },
     canto: 'der',
+    pared: '#a0998d',
     credito: { autor: 'Imani Bahati', url: 'https://unsplash.com/photos/UrQeWGobTnI' },
   },
   {
@@ -80,6 +85,7 @@ export const ESTANCIAS: Estancia[] = [
     ],
     luz: { opacidad: 0.6, brillo: 1.1, contraste: 1.05 },
     canto: 'izq',
+    pared: '#c7c4be',
     credito: { autor: 'Liana Mikah', url: 'https://unsplash.com/photos/Ul294fy2fmE' },
   },
   {
@@ -99,6 +105,7 @@ export const ESTANCIAS: Estancia[] = [
     ],
     luz: { opacidad: 0.6, brillo: 1.08, contraste: 1.06 },
     canto: 'izq',
+    pared: '#9c9489',
     credito: { autor: 'Alina Bondar', url: 'https://unsplash.com/photos/DJ3dx5MoUIw' },
   },
   {
@@ -118,6 +125,7 @@ export const ESTANCIAS: Estancia[] = [
     ],
     luz: { opacidad: 0.7, brillo: 1.06, contraste: 1.1 },
     canto: 'der',
+    pared: '#baa896',
     credito: { autor: 'Julia (@beazy)', url: 'https://unsplash.com/photos/aX1TTOuq83M' },
   },
   {
@@ -136,6 +144,7 @@ export const ESTANCIAS: Estancia[] = [
     ],
     luz: { opacidad: 0.8, brillo: 1.05, contraste: 1.05 },
     canto: 'no',
+    pared: '#878a84',
     credito: { autor: 'Mattes Buskies', url: 'https://unsplash.com/photos/w1c-ZiZMS4U' },
   },
   {
@@ -153,6 +162,7 @@ export const ESTANCIAS: Estancia[] = [
     ],
     luz: { opacidad: 0.45, brillo: 1.03, contraste: 1.04 },
     canto: 'no',
+    pared: '#c7c7c7',
     credito: { autor: 'dix sept', url: 'https://unsplash.com/photos/qY3pLOIpt4w' },
   },
 ];
