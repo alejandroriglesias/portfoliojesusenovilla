@@ -28,6 +28,7 @@ const descripcion = entradilla ?? `Serie «${s.titulo}» de Jesús Senovilla: ${
 const migas = [
   { nombre: 'Inicio', href: '/' },
   { nombre: 'Obra', href: '/obra' },
+  { nombre: 'Series', href: '/series' },
   { nombre: s.titulo, href: `/serie/${serie.id}` },
 ];
 const jsonLd = Astro.site
@@ -41,6 +42,7 @@ const jsonLd = Astro.site
       <ol>
         <li><a href="/">Inicio</a><span aria-hidden="true">›</span></li>
         <li><a href="/obra">Obra</a><span aria-hidden="true">›</span></li>
+        <li><a href="/series">Series</a><span aria-hidden="true">›</span></li>
         <li><span aria-current="page">{s.titulo}</span></li>
       </ol>
     </nav>

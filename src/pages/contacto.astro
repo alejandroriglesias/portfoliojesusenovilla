@@ -1,6 +1,7 @@
 ---
-/** Contacto: bloque a pantalla completa en color de acento (02) + colofón (03). */
+/** Contacto: bloque a pantalla completa en color de acento, formulario y colofón. */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FormularioContacto from '../components/FormularioContacto.astro';
 import { getAjustes, usuarioInstagram } from '../lib/ajustes';
 import { esMarcador } from '../lib/contenido';
 
@@ -24,7 +25,7 @@ const datos = [
       <h1 id="contacto-h1" class="contacto__h1">
         {
           mailto ? (
-            <a href={mailto} data-ajustar>
+            <a href="#formulario" data-ajustar>
               Hablemos
               <br />
               <span class="nowrap">
@@ -47,6 +48,8 @@ const datos = [
       </div>
     </div>
   </section>
+
+  {emailValido && <FormularioContacto email={a.email!} />}
 
   <section class="colofon" aria-labelledby="colofon-h2">
     <div class="colofon__in">

@@ -10,10 +10,12 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SalaObras from '../../components/obra/SalaObras.astro';
 import IndiceObras from '../../components/obra/IndiceObras.astro';
-import { etiquetaTecnica, getObras, getTecnicas } from '../../lib/contenido';
+import { etiquetaTecnica, getObras, getObrasDeSerie, getSeries, getTecnicas } from '../../lib/contenido';
 import { coleccionJsonLd } from '../../lib/datos-estructurados';
 
 const obras = await getObras();
+// Series con obras publicadas, para la fila de enlaces bajo la introducción.
+const series = (await Promise.all((await getSeries()).map(async (s) => ({ s, n: (await getObrasDeSerie(s.id)).length })))).filter((x) => x.n > 0);
 const etiquetas = await Promise.all(obras.map(etiquetaTecnica));
 const principales = await getTecnicas('principal');
 
@@ -54,6 +56,20 @@ const pestanas = [
           {grupos.map((g, i) => (i === 0 ? g.tecnica.data.nombre : g.tecnica.data.nombre.toLowerCase())).join(', ').replace(/, ([^,]*)$/, ' y $1')}. Cada obra, entera y en su pared:
           elige una para verla de cerca.
         </p>
+        {
+          series.length > 0 && (
+            <nav class="series" aria-label="Series">
+              <a class="series__todas" href="/series">Series</a>
+              <ul role="list">
+                {series.map(({ s }) => (
+                  <li>
+                    <a href={`/serie/${s.id}`}>{s.data.titulo}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
       </div>
 
       <!-- «Técnicas» del menú apunta aquí: cada pared es una técnica -->
@@ -106,9 +122,44 @@ const pestanas = [
     grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
     grid-template-areas:
       'eti eti'
-      'titulo intro';
+      'titulo intro'
+      'series series';
     align-items: end;
     gap: 20px clamp(24px, 4vw, 64px);
+  }
+  /* Fila de series: enlaces discretos bajo la introducción */
+  .series {
+    grid-area: series;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+    font-size: 14px;
+    animation: aparecer 0.8s ease 0.55s both;
+  }
+  .series ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+  }
+  .series a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: var(--text-soft);
+    text-underline-offset: 4px;
+  }
+  .series a:hover {
+    color: var(--ink);
+  }
+  .series__todas {
+    font: 600 12px/1 var(--font-body);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink) !important;
   }
   .cabeza__eti {
     grid-area: eti;
@@ -289,7 +340,8 @@ const pestanas = [
       grid-template-areas:
         'eti'
         'titulo'
-        'intro';
+        'intro'
+        'series';
     }
     .barra {
       padding-right: 0;

@@ -33,6 +33,7 @@ export const GET: APIRoute = async ({ site }) => {
     { ruta: '/sobre-mi', lastmod: ultimoCambio('src/content/sobre-mi') },
     { ruta: '/contacto', lastmod: ultimoCambio('src/content/ajustes', 'src/pages/contacto.astro') },
     { ruta: '/preguntas-frecuentes', lastmod: ultimoCambio('src/content/preguntas') },
+    { ruta: '/series', lastmod: ultimoCambio('src/content/series') },
   ];
 
   for (const t of tecnicas) {

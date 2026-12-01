@@ -318,7 +318,7 @@ const jsonLd = Astro.site
             <div class="desplegable__cuerpo">
               <p>
                 Para preguntar por esta obra, su disponibilidad o un encargo, escribe
-                {emailValido ? <> a <a href={hrefConsulta}>{ajustes.email}</a></> : <> desde la <a href="/contacto">página de contacto</a></>}.
+                {emailValido ? <> a <a href={hrefConsulta}>{ajustes.email}</a> o desde el <a href={`/contacto?obra=${encodeURIComponent(d.titulo)}#formulario`}>formulario de contacto</a></> : <> desde la <a href="/contacto">página de contacto</a></>}.
               </p>
             </div>
           </details>

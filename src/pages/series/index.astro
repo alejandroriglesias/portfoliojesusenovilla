@@ -1,0 +1,223 @@
+---
+/** Índice de series: cada una con su portada (una de sus obras), su número de obras y su entradilla. */
+import { getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { esMarcador, getObrasDeSerie, getSeries } from '../../lib/contenido';
+import { paletaDe } from '../../lib/portada';
+import { migasJsonLd } from '../../lib/datos-estructurados';
+
+const series = await getSeries();
+const tarjetas = (
+  await Promise.all(
+    series.map(async (s) => {
+      const obras = await getObrasDeSerie(s.id);
+      if (!obras.length) return undefined;
+      const portada = obras.find((o) => o.data.destacada) ?? obras[0];
+      const im = portada.data.imagen;
+      const img = await getImage({
+        src: im,
+        widths: [360, 540, 720, 960].filter((w) => w <= im.width),
+        format: 'webp',
+        quality: 76,
+      });
+      return {
+        id: s.id,
+        titulo: s.data.titulo,
+        entradilla: s.data.entradilla && !esMarcador(s.data.entradilla) ? s.data.entradilla : undefined,
+        n: obras.length,
+        src: img.src,
+        srcset: img.srcSet.attribute,
+        ancho: im.width,
+        alto: im.height,
+        alt: portada.data.alt ?? portada.data.titulo,
+        color: (await paletaDe(portada))[0],
+      };
+    })
+  )
+).filter((t): t is NonNullable<typeof t> => !!t);
+
+const descripcion = `Series de la obra de Jesús Senovilla: ${tarjetas.map((t) => t.titulo).join(', ')}.`;
+const jsonLd = Astro.site
+  ? [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        url: new URL('/series', Astro.site).href,
+        name: 'Series · Jesús Senovilla',
+        description: descripcion,
+        inLanguage: 'es-ES',
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: tarjetas.length,
+          itemListElement: tarjetas.map((t, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            url: new URL(`/serie/${t.id}`, Astro.site).href,
+            name: t.titulo,
+          })),
+        },
+      },
+      migasJsonLd(Astro.site, [
+        { nombre: 'Inicio', href: '/' },
+        { nombre: 'Obra', href: '/obra' },
+        { nombre: 'Series', href: '/series' },
+      ]),
+    ]
+  : undefined;
+---
+
+<BaseLayout titulo="Series" descripcion={descripcion} jsonLd={jsonLd}>
+  <section class="cab" aria-labelledby="series-h1">
+    <nav class="migas" aria-label="Ruta">
+      <ol>
+        <li><a href="/">Inicio</a><span aria-hidden="true">›</span></li>
+        <li><a href="/obra">Obra</a><span aria-hidden="true">›</span></li>
+        <li><span aria-current="page">Series</span></li>
+      </ol>
+    </nav>
+    <p class="etiqueta">{tarjetas.length} series</p>
+    <h1 id="series-h1" class="cab__h1">Series<span class="acento">.</span></h1>
+    <p class="cab__intro">La obra agrupada por lugares y temas: un recorrido más pausado que el índice completo.</p>
+  </section>
+
+  <ul class="rejilla" role="list">
+    {
+      tarjetas.map((t) => (
+        <li>
+          <a class="serie" href={`/serie/${t.id}`}>
+            <span class="serie__marco" style={`background-color: ${t.color}`}>
+              <img
+                src={t.src}
+                srcset={t.srcset}
+                sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"
+                width={t.ancho}
+                height={t.alto}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                data-fundido
+              />
+            </span>
+            <span class="serie__texto">
+              <span class="serie__titulo">{t.titulo}</span>
+              <span class="serie__n">
+                {t.n} {t.n === 1 ? 'obra' : 'obras'}
+              </span>
+              {t.entradilla && <span class="serie__entradilla">{t.entradilla}</span>}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>
+
+<style>
+  .cab {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: clamp(40px, 6vw, 72px) var(--gutter) 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .migas ol {
+    margin: 0 0 clamp(16px, 3vw, 40px);
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .migas li {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .migas a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    color: var(--ink);
+    text-underline-offset: 4px;
+  }
+  .cab__h1 {
+    font-weight: 400;
+    font-size: clamp(56px, 10vw, 152px);
+    line-height: 0.88;
+    letter-spacing: -0.015em;
+  }
+  .acento {
+    color: var(--accent);
+  }
+  .cab__intro {
+    margin: 0;
+    max-width: 34em;
+    font-size: 18px;
+    color: var(--text-soft);
+  }
+  .rejilla {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 24px var(--gutter) clamp(80px, 10vw, 144px);
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: clamp(32px, 4vw, 56px) clamp(24px, 3vw, 40px);
+  }
+  .serie {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .serie__marco {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--card);
+  }
+  .serie__marco img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+  .serie:hover .serie__marco img {
+    transform: scale(1.04);
+  }
+  .serie__texto {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .serie__titulo {
+    font-family: var(--font-display);
+    font-size: clamp(26px, 2.4vw, 34px);
+    line-height: 1.05;
+  }
+  .serie:hover .serie__titulo {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+  }
+  .serie__n {
+    font: 600 12px/1 var(--font-body);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .serie__entradilla {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text-soft);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .serie__marco img {
+      transition: none;
+    }
+  }
+</style>

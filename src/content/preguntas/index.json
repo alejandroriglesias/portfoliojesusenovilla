@@ -26,6 +26,14 @@
       "respuesta": "Si compras como particular, tienes 14 días desde que la recibes para devolverla, sin dar explicaciones, y te devuelvo lo que pagaste. Solo corre de tu cuenta el envío de vuelta.\n\nNo se aplica a los encargos hechos a medida."
     },
     {
+      "pregunta": "¿Las obras son originales?",
+      "respuesta": "Sí. Las pinturas al óleo y las acuarelas son piezas únicas, y los grabados son estampas originales de edición limitada, sacadas de mis propias planchas."
+    },
+    {
+      "pregunta": "¿Qué técnicas de grabado utilizas?",
+      "respuesta": "Aguafuerte y aguatinta, manera negra, stock-gum y carborundo, y también punta seca, alcograbado y grabado a la cera y al barniz. En la sección Técnicas explico cómo se trabaja cada una y puedes ver las obras hechas con ellas."
+    },
+    {
       "pregunta": "¿Aceptas encargos?",
       "respuesta": "[Explica si aceptas encargos, de qué tipo y con qué plazos. Mientras esté entre corchetes, esta pregunta no se muestra.]"
     }

@@ -51,7 +51,7 @@ export const GET: APIRoute = async ({ site }) => {
   }
 
   if (series.length) {
-    l.push('', '## Series', '');
+    l.push('', '## Series', '', `Todas las series: ${u('/series')}`, '');
     for (const s of series) {
       const n = (await getObrasDeSerie(s.id)).length;
       const ent = s.data.entradilla && !esMarcador(s.data.entradilla) ? `: ${s.data.entradilla.replace(/\s+/g, ' ').trim()}` : '';
