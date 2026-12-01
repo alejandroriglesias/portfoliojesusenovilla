@@ -32,6 +32,10 @@ body {
 main {
   flex: 1;
 }
+/* <main> recibe el foco por programa («Saltar al contenido», «Volver arriba»): sin recuadro */
+main:focus {
+  outline: none;
+}
 
 /* Que la cabecera fija no tape el destino de los enlaces #ancla. */
 main [id] {

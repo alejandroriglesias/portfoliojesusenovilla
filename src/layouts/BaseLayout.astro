@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import AjustarTexto from '../components/AjustarTexto.astro';
 import TransicionObras from '../components/TransicionObras.astro';
 import AvisoCookies from '../components/AvisoCookies.astro';
+import VolverArriba from '../components/VolverArriba.astro';
 import { getImage } from 'astro:assets';
 import { getAjustes } from '../lib/ajustes';
 import { getObrasDestacadas } from '../lib/contenido';
@@ -139,6 +140,7 @@ const canonica = Astro.site ? new URL(canonicaProp ?? rutaLimpia(Astro.url.pathn
       <slot />
     </main>
     {pie && <Footer />}
+    <VolverArriba />
     <AvisoCookies />
     <AjustarTexto />
   </body>

@@ -424,6 +424,8 @@ const pestanas = [
 
   // Scroll suave con inercia (no con movimiento reducido).
   const lenis = reducir.matches ? undefined : new Lenis({ autoRaf: true, lerp: 0.09, anchors: true, allowNestedScroll: true });
+  // Para el botón «Volver arriba» (VolverArriba.astro)
+  (window as unknown as { __lenis?: unknown }).__lenis = lenis;
 
   /** Coloca la raya de un grupo bajo su pestaña activa. */
   const moverRaya = (grupo: HTMLElement, animar = true, destino?: HTMLElement) => {

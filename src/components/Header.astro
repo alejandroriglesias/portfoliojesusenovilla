@@ -4,8 +4,10 @@
  * - Escritorio: firma · píldora de cristal con los enlaces (un resaltado se
  *   desliza al enlace activo o al que está bajo el ratón) · Buscar (Ctrl/⌘ K)
  *   · Contacto.
- * - Móvil: firma · Buscar · «Menú», que abre un menú a pantalla completa con
- *   miniaturas, accesos rápidos, redes y enlaces legales.
+ * - Menú (todos los dispositivos; en móvil, píldora «Menú», en escritorio un
+ *   botón redondo): sala a pantalla completa que se abre como un foco desde el
+ *   botón; cada enlace ilumina una obra en la pared (escritorio), tira de
+ *   series, accesos rápidos, redes y enlaces legales.
  * - Se esconde al bajar y reaparece al subir (no con movimiento reducido, ni
  *   con el foco o el ratón dentro).
  * - Buscador: diálogo tipo paleta de órdenes con obras (también por lo que se
@@ -59,24 +61,57 @@ const grabado = obras.find((o) => o.data.tecnica.discriminant === 'grabado');
 const mini = async (im?: ImageMetadata | null) =>
   im ? (await getImage({ src: im, width: Math.min(im.width, 200), format: 'webp', quality: 65 })).src : undefined;
 
-const enlacesMenu = [
-  { href: '/obra', texto: 'Obra', meta: `${obras.length} obras`, img: await mini(destacada?.data.imagen) },
-  {
-    href: '/tecnicas',
-    texto: 'Técnicas',
-    meta: principales.map((t) => t.data.nombre).join(' · '),
-    img: await mini(grabado?.data.imagenPlancha ?? grabado?.data.imagen),
-  },
-  { href: '/sobre-mi', texto: 'Sobre mí', meta: 'Pintor y grabador', img: await mini(sobreMi.data.retrato) },
-  { href: '/contacto', texto: 'Contacto', meta: emailValido ? ajustes.email : 'Escríbeme', img: undefined },
-];
+// Series con obras (menú y buscador), con la obra que hace de portada.
+const seriesBuscador = (
+  await Promise.all(
+    (await getSeries()).map(async (s) => {
+      const os = await getObrasDeSerie(s.id);
+      return { s, n: os.length, portada: os.find((o) => o.data.destacada) ?? os[0] };
+    })
+  )
+).filter((x) => x.n > 0);
+
+// «Pared» del menú: una obra grande por enlace, que aparece al pasar por él.
+const grande = async (im?: ImageMetadata | null) =>
+  im ? await getImage({ src: im, width: Math.min(im.width, 900), format: 'webp', quality: 74 }) : undefined;
+const acuarela = obras.find((o) => o.data.tecnica.discriminant === 'acuarela' && o.id !== destacada?.id);
+const portadaSeries = seriesBuscador[0]?.portada;
+const pie = (o?: (typeof obras)[number]) => (o ? o.data.titulo : undefined);
+
+const enlacesMenu = await Promise.all(
+  [
+    { href: '/obra', texto: 'Obra', meta: `${obras.length} obras · óleo, acuarela y grabado`, im: destacada?.data.imagen, pie: pie(destacada) },
+    {
+      href: '/series',
+      texto: 'Series',
+      meta: `${seriesBuscador.length} series: lugares y temas`,
+      im: portadaSeries?.data.imagen,
+      pie: pie(portadaSeries),
+    },
+    {
+      href: '/tecnicas',
+      texto: 'Técnicas',
+      meta: principales.map((t) => t.data.nombre).join(' · '),
+      im: grabado?.data.imagenPlancha ?? grabado?.data.imagen,
+      pie: pie(grabado),
+    },
+    { href: '/sobre-mi', texto: 'Sobre mí', meta: 'Pintor y grabador', im: sobreMi.data.retrato, pie: undefined },
+    { href: '/contacto', texto: 'Contacto', meta: emailValido ? ajustes.email : 'Escríbeme', im: acuarela?.data.imagen, pie: pie(acuarela) },
+  ].map(async ({ im, ...e }) => {
+    const g = await grande(im);
+    return {
+      ...e,
+      img: await mini(im),
+      grande: g ? { src: g.src, ancho: Number(g.attributes.width) || im!.width, alto: Number(g.attributes.height) || im!.height } : undefined,
+    };
+  })
+);
+const seriesMenu = await Promise.all(
+  seriesBuscador.map(async ({ s, n, portada }) => ({ id: s.id, titulo: s.data.titulo, n, img: await mini(portada?.data.imagen) }))
+);
 const legales = (await getCollection('legal')).sort((a, b) => a.data.orden - b.data.orden);
 
 // ---- Páginas y atajos del buscador (las obras y técnicas llegan de /buscar.json) ----
-// Series con obras, para el buscador.
-const seriesBuscador = (
-  await Promise.all((await getSeries()).map(async (s) => ({ s, n: (await getObrasDeSerie(s.id)).length })))
-).filter((x) => x.n > 0);
 const paginas = [
   { t: 'Toda la obra', u: '/obra', m: 'Óleo, acuarela y grabado', d: 'obra catalogo galeria cuadros pinturas grabados' },
   { t: 'Técnicas', u: '/tecnicas', m: 'Óleo · Acuarela · Grabado', d: 'tecnicas como pinta proceso materiales' },
@@ -131,7 +166,13 @@ const atajos = [
         Contacto
         <svg class="cabecera__cta-flecha" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
       </a>
-      <button class="cabecera__menu" type="button" data-abrir-menu aria-haspopup="dialog" aria-controls="menu-movil">
+      <!-- Escritorio: botón redondo de cristal (mismo estilo que el del modo noche) -->
+      <button class="cabecera__tema cabecera__menu-redondo" type="button" data-abrir-menu aria-haspopup="dialog" aria-controls="menu" title="Menú">
+        <span class="cabecera__menu-icono" aria-hidden="true"><i></i><i></i></span>
+        <span class="sr-only">Menú</span>
+      </button>
+      <!-- Móvil: píldora «Menú» -->
+      <button class="cabecera__menu" type="button" data-abrir-menu aria-haspopup="dialog" aria-controls="menu">
         <span class="cabecera__menu-icono" aria-hidden="true"><i></i><i></i></span>
         Menú
       </button>
@@ -139,8 +180,10 @@ const atajos = [
   </div>
 </header>
 
-<!-- Menú a pantalla completa (móvil) -->
-<dialog id="menu-movil" class="menu tema-claro" aria-label="Menú" data-menu data-lenis-prevent>
+<!-- Menú «sala» (todos los dispositivos): se abre como un foco que se enciende
+     desde el botón. En escritorio, cada enlace ilumina una obra en la pared;
+     abajo, la tira de series, los accesos rápidos y las redes. -->
+<dialog id="menu" class="menu" aria-label="Menú" data-menu data-lenis-prevent>
   <div class="menu__cabeza">
     <a class="menu__marca" href="/">
       <Firma alto="44px" />
@@ -152,62 +195,112 @@ const atajos = [
     </button>
   </div>
 
-  <nav aria-label="Menú principal" class="menu__nav">
-    <ol class="menu__lista" role="list">
-      {
-        enlacesMenu.map((e, i) => (
-          <li class="menu__item" style={`--i: ${i}`}>
-            <a class="menu__enlace" href={e.href} aria-current={activo(e.href) ? 'page' : undefined}>
-              <span class="menu__num" aria-hidden="true">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <span class="menu__texto">
-                <span class="menu__nombre">{e.texto}</span>
-                <span class="menu__meta">{e.meta}</span>
-              </span>
-              {e.img ? (
-                <span class="menu__mini" aria-hidden="true">
-                  <img src={e.img} alt="" loading="lazy" decoding="async" />
+  <div class="menu__cuerpo">
+    <nav aria-label="Menú principal" class="menu__nav">
+      <ol class="menu__lista" role="list">
+        {
+          enlacesMenu.map((e, i) => (
+            <li class="menu__item" style={`--i: ${i}`}>
+              <a class="menu__enlace" href={e.href} data-vista={i} aria-current={activo(e.href) ? 'page' : undefined}>
+                <span class="menu__num" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
                 </span>
-              ) : (
-                <span class="menu__flecha" aria-hidden="true">
-                  ↗
+                <span class="menu__texto">
+                  <span class="menu__nombre">{e.texto}</span>
+                  <span class="menu__meta">{e.meta}</span>
                 </span>
-              )}
-            </a>
-          </li>
-        ))
-      }
-    </ol>
-  </nav>
+                {e.img ? (
+                  <span class="menu__mini" aria-hidden="true">
+                    <img src={e.img} alt="" loading="lazy" decoding="async" />
+                  </span>
+                ) : (
+                  <span class="menu__flecha" aria-hidden="true">
+                    ↗
+                  </span>
+                )}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
 
-  <div class="menu__acciones menu__item" style={`--i: ${enlacesMenu.length}`}>
-    <button class="menu__accion" type="button" data-abrir-buscador>
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
-      Buscar
-    </button>
-    <a class="menu__accion" href="/obra" data-azar>
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"></rect><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor" stroke="none"></circle><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"></circle></svg>
-      Obra al azar
-    </a>
-    <button class="menu__accion" type="button" data-tema-boton aria-pressed="false">
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>
-      Modo noche
-      <span class="menu__interruptor" aria-hidden="true"></span>
-    </button>
+    <!-- La pared: decorativa (las mismas obras están enlazadas en la lista) -->
+    <div class="menu__sala" aria-hidden="true" data-sala>
+      <span class="menu__luz" data-luz></span>
+      {
+        enlacesMenu.map(
+          (e, i) =>
+            e.grande && (
+              <figure class="menu__cuadro" data-cuadro={i} style={`--ar: ${(e.grande.ancho / e.grande.alto).toFixed(4)}`}>
+                <img src={e.grande.src} width={e.grande.ancho} height={e.grande.alto} alt="" loading="lazy" decoding="async" />
+                {e.pie && <figcaption>{e.pie}</figcaption>}
+              </figure>
+            )
+        )
+      }
+    </div>
   </div>
 
-  <div class="menu__pie menu__item" style={`--i: ${enlacesMenu.length + 1}`}>
-    <Redes tono="oscuro" />
-    {
-      legales.length > 0 && (
-        <nav aria-label="Información legal" class="menu__legal">
-          {legales.map((l) => (
-            <a href={`/${l.id}`}>{l.data.titulo}</a>
+  {
+    seriesMenu.length > 0 && (
+      <section class="menu__series menu__item" style={`--i: ${enlacesMenu.length}`} aria-labelledby="menu-series-titulo">
+        <div class="menu__series-cabeza">
+          <h2 id="menu-series-titulo" class="menu__eti">Series</h2>
+          <a class="menu__ver" href="/series">Ver todas →</a>
+        </div>
+        <ul class="menu__tira" role="list">
+          {seriesMenu.map((s) => (
+            <li>
+              <a class="menu__serie" href={`/serie/${s.id}`}>
+                {s.img && (
+                  <span class="menu__serie-img" aria-hidden="true">
+                    <img src={s.img} alt="" loading="lazy" decoding="async" />
+                  </span>
+                )}
+                <span class="menu__serie-texto">
+                  <span class="menu__serie-titulo">{s.titulo}</span>
+                  <span class="menu__serie-n">
+                    {s.n} {s.n === 1 ? 'obra' : 'obras'}
+                  </span>
+                </span>
+              </a>
+            </li>
           ))}
-        </nav>
-      )
-    }
+        </ul>
+      </section>
+    )
+  }
+
+  <div class="menu__pie menu__item" style={`--i: ${enlacesMenu.length + 1}`}>
+    <div class="menu__acciones">
+      <button class="menu__accion" type="button" data-abrir-buscador>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
+        Buscar
+      </button>
+      <a class="menu__accion" href="/obra" data-azar>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"></rect><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor" stroke="none"></circle><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"></circle></svg>
+        Obra al azar
+      </a>
+      <button class="menu__accion" type="button" data-tema-boton aria-pressed="false">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>
+        Modo noche
+        <span class="menu__interruptor" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="menu__redes-legal">
+      <Redes tono="oscuro" />
+      {
+        legales.length > 0 && (
+          <nav aria-label="Información legal" class="menu__legal">
+            <a href="/preguntas-frecuentes">Preguntas frecuentes</a>
+            {legales.map((l) => (
+              <a href={`/${l.id}`}>{l.data.titulo}</a>
+            ))}
+          </nav>
+        )
+      }
+    </div>
   </div>
 </dialog>
 
@@ -710,6 +803,22 @@ const atajos = [
     color: var(--blanco);
   }
 
+  /* Escritorio estrecho: con el botón del menú, «Buscar» se queda en la lupa */
+  @media (min-width: 761px) and (max-width: 1180px) {
+    .cabecera__buscar-texto,
+    .cabecera__atajo {
+      display: none;
+    }
+    .cabecera__buscar {
+      justify-content: center;
+      width: var(--tap);
+      padding: 0;
+    }
+  }
+  .cabecera__menu-redondo .cabecera__menu-icono {
+    width: 16px;
+  }
+
   /* ---------- Móvil: firma · buscar · menú ---------- */
   @media (max-width: 760px) {
     .cabecera {
@@ -761,8 +870,14 @@ const atajos = [
     overflow: hidden;
   }
 
-  /* ================= Menú a pantalla completa ================= */
+  /* ================= Menú «sala» (todos los dispositivos) ================= */
   .menu {
+    --sala: #141210;
+    --sala-texto: #f4f1ea;
+    --sala-tenue: rgba(244, 241, 234, 0.62);
+    --sala-linea: rgba(244, 241, 234, 0.13);
+    --ox: 100%;
+    --oy: 0%;
     position: fixed;
     inset: 0;
     width: 100%;
@@ -772,8 +887,11 @@ const atajos = [
     margin: 0;
     padding: 0;
     border: 0;
-    background: #121110;
-    color: var(--paper);
+    background:
+      radial-gradient(120% 80% at 75% 35%, #221e1a 0%, transparent 60%),
+      var(--textura),
+      var(--sala);
+    color: var(--sala-texto);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -790,13 +908,13 @@ const atajos = [
     justify-content: space-between;
     gap: 16px;
     padding: 8px var(--gutter);
-    min-height: 62px;
+    min-height: 70px;
   }
   .menu__marca {
     display: flex;
     align-items: center;
     min-height: var(--tap);
-    color: var(--paper);
+    color: var(--sala-texto);
   }
   .menu__cerrar {
     display: inline-flex;
@@ -804,19 +922,30 @@ const atajos = [
     gap: 10px;
     min-height: var(--tap);
     padding: 0 16px 0 18px;
-    border: 1px solid rgba(250, 250, 248, 0.28);
+    border: 1px solid rgba(244, 241, 234, 0.28);
     border-radius: var(--radius-pill);
     background: transparent;
-    color: var(--paper);
+    color: var(--sala-texto);
     font: 600 14px/1 var(--font-body);
     cursor: pointer;
+    transition: background 0.25s ease;
   }
   .menu__cerrar:hover {
-    background: rgba(250, 250, 248, 0.08);
+    background: rgba(244, 241, 234, 0.08);
   }
-  .menu__nav {
+  .menu__cerrar svg {
+    transition: transform 0.4s var(--ease-out);
+  }
+  .menu__cerrar:hover svg {
+    transform: rotate(90deg);
+  }
+
+  /* ---------- Cuerpo: lista (y, en escritorio, la pared) ---------- */
+  .menu__cuerpo {
     flex: 1;
-    padding: 8px var(--gutter) 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 4px var(--gutter) 0;
   }
   .menu__lista {
     margin: 0;
@@ -824,12 +953,13 @@ const atajos = [
     list-style: none;
   }
   .menu__enlace {
+    position: relative;
     display: grid;
     grid-template-columns: 30px minmax(0, 1fr) auto;
     align-items: center;
     gap: 14px;
-    padding: 16px 0;
-    border-bottom: 1px solid rgba(250, 250, 248, 0.12);
+    padding: 14px 0;
+    border-bottom: 1px solid var(--sala-linea);
     color: inherit;
     text-decoration: none;
   }
@@ -839,6 +969,7 @@ const atajos = [
     font: 600 11px/1 var(--font-body);
     letter-spacing: 0.12em;
     color: var(--accent-on-dark);
+    font-variant-numeric: tabular-nums;
   }
   .menu__texto {
     display: flex;
@@ -848,10 +979,12 @@ const atajos = [
   }
   .menu__nombre {
     font-family: var(--font-display);
-    font-size: clamp(44px, 12.5vw, 64px);
+    font-size: clamp(42px, 11.5vw, 60px);
     line-height: 0.95;
     letter-spacing: -0.01em;
-    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition:
+      transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+      color 0.3s ease;
   }
   .menu__enlace[aria-current='page'] .menu__nombre {
     font-style: italic;
@@ -860,24 +993,20 @@ const atajos = [
     content: '.';
     color: var(--accent-on-dark);
   }
-  .menu__enlace:hover .menu__nombre,
-  .menu__enlace:focus-visible .menu__nombre {
-    transform: translateX(8px);
-  }
   .menu__meta {
     overflow: hidden;
     font-size: 13px;
-    color: rgba(250, 250, 248, 0.62);
+    color: var(--sala-tenue);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .menu__mini {
     display: block;
-    width: 56px;
-    height: 70px;
+    width: 52px;
+    height: 64px;
     overflow: hidden;
     border-radius: 3px;
-    background: #2a2826;
+    background: #2a2622;
   }
   .menu__mini img {
     display: block;
@@ -888,18 +1017,120 @@ const atajos = [
   .menu__flecha {
     display: grid;
     place-items: center;
-    width: 56px;
-    height: 56px;
-    border: 1px solid rgba(250, 250, 248, 0.28);
+    width: 52px;
+    height: 52px;
+    border: 1px solid rgba(244, 241, 234, 0.28);
     border-radius: 50%;
-    font-size: 22px;
+    font-size: 20px;
     color: var(--accent-on-dark);
+  }
+  /* La pared solo existe en pantallas anchas */
+  .menu__sala {
+    display: none;
+  }
+
+  /* ---------- Tira de series ---------- */
+  .menu__series {
+    padding: 26px 0 6px;
+  }
+  .menu__series-cabeza {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 var(--gutter) 12px;
+  }
+  .menu__eti {
+    margin: 0;
+    font: 600 11px/1 var(--font-body);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sala-tenue);
+  }
+  .menu__ver {
+    font: 600 13px/1 var(--font-body);
+    color: var(--sala-texto);
+    text-underline-offset: 4px;
+  }
+  .menu__tira {
+    margin: 0;
+    padding: 4px var(--gutter) 14px;
+    list-style: none;
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: thin;
+    scrollbar-color: var(--sala-linea) transparent;
+  }
+  .menu__tira li {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+  .menu__serie {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 8px 18px 8px 8px;
+    border: 1px solid var(--sala-linea);
+    border-radius: 14px;
+    color: inherit;
+    text-decoration: none;
+    transition:
+      background 0.25s ease,
+      border-color 0.25s ease;
+  }
+  .menu__serie:hover {
+    background: rgba(244, 241, 234, 0.06);
+    border-color: rgba(244, 241, 234, 0.3);
+  }
+  .menu__serie-img {
+    display: block;
+    width: 48px;
+    height: 48px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #2a2622;
+  }
+  .menu__serie-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .menu__serie:hover .menu__serie-img img {
+    transform: scale(1.12);
+  }
+  .menu__serie-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .menu__serie-titulo {
+    font-family: var(--font-display);
+    font-size: 20px;
+    line-height: 1;
+  }
+  .menu__serie-n {
+    font-size: 12px;
+    color: var(--sala-tenue);
+  }
+
+  /* ---------- Pie: accesos rápidos, redes y legal ---------- */
+  .menu__pie {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 18px var(--gutter) calc(22px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--sala-linea);
   }
   .menu__acciones {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    padding: 22px var(--gutter);
   }
   .menu__accion {
     display: inline-flex;
@@ -907,16 +1138,16 @@ const atajos = [
     gap: 9px;
     min-height: var(--tap);
     padding: 0 18px 0 15px;
-    border: 1px solid rgba(250, 250, 248, 0.28);
+    border: 1px solid rgba(244, 241, 234, 0.28);
     border-radius: var(--radius-pill);
     background: transparent;
-    color: var(--paper);
+    color: var(--sala-texto);
     font: 600 14px/1 var(--font-body);
     text-decoration: none;
     cursor: pointer;
   }
   .menu__accion:hover {
-    background: rgba(250, 250, 248, 0.08);
+    background: rgba(244, 241, 234, 0.08);
   }
   /* Interruptor del modo noche */
   .menu__interruptor {
@@ -925,7 +1156,7 @@ const atajos = [
     height: 18px;
     margin-left: 2px;
     border-radius: var(--radius-pill);
-    background: rgba(250, 250, 248, 0.22);
+    background: rgba(244, 241, 234, 0.22);
     transition: background 0.3s ease;
   }
   .menu__interruptor::after {
@@ -936,7 +1167,7 @@ const atajos = [
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    background: var(--textura), var(--paper);
+    background: var(--sala-texto);
     transition: transform 0.3s var(--ease-out);
   }
   .menu__accion[aria-pressed='true'] .menu__interruptor {
@@ -945,12 +1176,10 @@ const atajos = [
   .menu__accion[aria-pressed='true'] .menu__interruptor::after {
     transform: translateX(12px);
   }
-  .menu__pie {
+  .menu__redes-legal {
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    padding: 18px var(--gutter) calc(22px + env(safe-area-inset-bottom));
-    border-top: 1px solid rgba(250, 250, 248, 0.12);
+    gap: 14px;
   }
   .menu__legal {
     display: flex;
@@ -962,49 +1191,198 @@ const atajos = [
     font: 600 11px/1.4 var(--font-body);
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: rgba(250, 250, 248, 0.62);
+    color: var(--sala-tenue);
     text-decoration: none;
   }
   .menu__legal a:hover {
-    color: var(--paper);
+    color: var(--sala-texto);
   }
   .menu :focus-visible {
     outline: 2px solid var(--accent-on-dark);
     outline-offset: 3px;
   }
 
+  /* ---------- Escritorio: la lista a la izquierda y la pared a la derecha ---------- */
+  @media (min-width: 900px) {
+    .menu__cuerpo {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: clamp(32px, 5vw, 88px);
+      align-items: stretch;
+      padding-top: clamp(8px, 2vh, 28px);
+    }
+    .menu__nav {
+      display: flex;
+      align-items: center;
+    }
+    .menu__lista {
+      width: 100%;
+    }
+    .menu__enlace {
+      grid-template-columns: 38px minmax(0, 1fr) auto;
+      padding: clamp(10px, 1.6vh, 18px) 0;
+    }
+    .menu__nombre {
+      font-size: clamp(48px, min(6.4vw, 7.4vh), 104px);
+    }
+    /* En escritorio la miniatura sobra: la obra sale grande en la pared */
+    .menu__mini {
+      display: none;
+    }
+    .menu__flecha {
+      width: 44px;
+      height: 44px;
+      font-size: 18px;
+      opacity: 0;
+      transform: translateX(-10px);
+      transition:
+        opacity 0.3s ease,
+        transform 0.4s var(--ease-out);
+    }
+    /* La lista «se apaga» salvo el enlace que se mira */
+    .menu__lista:has(.menu__enlace:hover, .menu__enlace:focus-visible) .menu__nombre {
+      color: rgba(244, 241, 234, 0.32);
+    }
+    .menu__enlace:hover .menu__nombre,
+    .menu__enlace:focus-visible .menu__nombre {
+      color: var(--sala-texto) !important;
+      transform: translateX(14px);
+    }
+    .menu__enlace:hover .menu__flecha,
+    .menu__enlace:focus-visible .menu__flecha {
+      opacity: 1;
+      transform: none;
+    }
+
+    .menu__sala {
+      position: relative;
+      display: block;
+      min-height: min(62vh, 640px);
+      margin: 0 0 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      background:
+        radial-gradient(70% 60% at 50% 42%, rgba(255, 236, 206, 0.1), transparent 70%),
+        linear-gradient(180deg, #1d1a17, #171513);
+    }
+    /* Luz que sigue al ratón, como un foco de sala */
+    .menu__luz {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: radial-gradient(38% 46% at var(--lx, 50%) var(--ly, 40%), rgba(255, 240, 214, 0.14), transparent 70%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+      transition: background-position 0.2s linear;
+    }
+    .menu__cuadro {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: clamp(28px, 5vh, 56px) clamp(28px, 4vw, 64px);
+      opacity: 0;
+      transform: scale(0.97);
+      transition:
+        opacity 0.6s ease,
+        transform 0.9s var(--ease-out);
+    }
+    .menu__cuadro img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: calc(100% - 40px);
+      aspect-ratio: var(--ar);
+      object-fit: contain;
+      box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.35),
+        0 30px 60px -20px rgba(0, 0, 0, 0.75);
+    }
+    .menu__cuadro figcaption {
+      font: 600 11px/1.3 var(--font-body);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--sala-tenue);
+    }
+    .menu__cuadro.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    .menu__series {
+      padding-top: 18px;
+    }
+    .menu__pie {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px 32px;
+    }
+    .menu__redes-legal {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 28px;
+    }
+  }
+
+  /* ---------- Animaciones: foco que se enciende desde el botón ---------- */
   @media (prefers-reduced-motion: no-preference) {
     .menu[open] {
-      animation: menu-entra 0.55s cubic-bezier(0.7, 0, 0.2, 1) both;
+      animation: menu-entra 0.75s cubic-bezier(0.65, 0, 0.25, 1) both;
     }
     .menu[open] .menu__item {
-      animation: menu-item 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-      animation-delay: calc(160ms + var(--i) * 70ms);
+      animation: menu-item 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-delay: calc(220ms + var(--i) * 65ms);
+    }
+    .menu[open] .menu__sala {
+      animation: menu-sala 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
     }
     .menu.is-cerrando {
-      animation: menu-sale 0.35s cubic-bezier(0.7, 0, 0.84, 0) both;
+      animation: menu-sale 0.45s cubic-bezier(0.7, 0, 0.84, 0) both;
     }
   }
   @keyframes menu-entra {
     from {
-      clip-path: inset(0 0 100% 0);
+      clip-path: circle(0% at var(--ox) var(--oy));
     }
     to {
-      clip-path: inset(0 0 0 0);
+      clip-path: circle(150% at var(--ox) var(--oy));
     }
   }
   @keyframes menu-sale {
     from {
-      clip-path: inset(0 0 0 0);
+      clip-path: circle(150% at var(--ox) var(--oy));
     }
     to {
-      clip-path: inset(0 0 100% 0);
+      clip-path: circle(0% at var(--ox) var(--oy));
     }
   }
   @keyframes menu-item {
     from {
       opacity: 0;
       transform: translateY(26px);
+    }
+  }
+  @keyframes menu-sala {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu__nombre,
+    .menu__flecha,
+    .menu__cuadro,
+    .menu__serie,
+    .menu__serie-img img,
+    .menu__cerrar svg {
+      transition: none !important;
     }
   }
 
@@ -1480,9 +1858,9 @@ const atajos = [
   });
   pintarTema();
 
-  /* ====================== Menú de móvil ====================== */
+  /* ====================== Menú «sala» ====================== */
   const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
-  const botonMenu = document.querySelector<HTMLButtonElement>('[data-abrir-menu]');
+  const botonesMenu = [...document.querySelectorAll<HTMLButtonElement>('[data-abrir-menu]')];
   const cerrarMenu = () => {
     if (!menu?.open) return;
     if (reducir.matches) return menu.close();
@@ -1496,20 +1874,59 @@ const atajos = [
       { once: true }
     );
   };
-  if (menu && botonMenu) {
-    botonMenu.addEventListener('click', () => {
-      menu.showModal();
-      botonMenu.setAttribute('aria-expanded', 'true');
+  if (menu && botonesMenu.length) {
+    // La pared: una obra por enlace; se ilumina la del enlace que se mira
+    // (y, al abrir, la de la página actual o la primera).
+    const cuadros = [...menu.querySelectorAll<HTMLElement>('[data-cuadro]')];
+    const sala = menu.querySelector<HTMLElement>('[data-sala]');
+    const verCuadro = (i: number) => {
+      const elegido = cuadros.find((c) => Number(c.dataset.cuadro) === i);
+      if (!elegido) return;
+      cuadros.forEach((c) => c.classList.toggle('is-visible', c === elegido));
+    };
+    const inicial = () => {
+      const actual = menu.querySelector<HTMLElement>('[data-vista][aria-current="page"]');
+      const i = actual ? Number(actual.dataset.vista) : 0;
+      verCuadro(cuadros.some((c) => Number(c.dataset.cuadro) === i) ? i : Number(cuadros[0]?.dataset.cuadro ?? 0));
+    };
+    menu.querySelectorAll<HTMLElement>('[data-vista]').forEach((a) => {
+      const i = Number(a.dataset.vista);
+      a.addEventListener('pointerenter', () => verCuadro(i));
+      a.addEventListener('focus', () => verCuadro(i));
     });
-    menu.addEventListener('close', () => botonMenu.setAttribute('aria-expanded', 'false'));
+    // Luz que sigue al ratón por la pared
+    sala?.addEventListener('pointermove', (e) => {
+      const r = sala.getBoundingClientRect();
+      sala.style.setProperty('--lx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+      sala.style.setProperty('--ly', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+    });
+
+    // Las imágenes del menú (perezosas) empiezan a cargar al acercarse al botón
+    const precargar = () => menu.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((im) => (im.loading = 'eager'));
+    botonesMenu.forEach((b) => {
+      b.addEventListener('pointerenter', precargar, { once: true });
+      b.addEventListener('focus', precargar, { once: true });
+      b.addEventListener('touchstart', precargar, { once: true, passive: true });
+    });
+    botonesMenu.forEach((b) =>
+      b.addEventListener('click', () => {
+        precargar();
+        // El círculo de apertura nace en el centro del botón pulsado
+        const r = b.getBoundingClientRect();
+        menu.style.setProperty('--ox', `${((r.left + r.width / 2) / innerWidth) * 100}%`);
+        menu.style.setProperty('--oy', `${((r.top + r.height / 2) / innerHeight) * 100}%`);
+        inicial();
+        menu.showModal();
+        b.setAttribute('aria-expanded', 'true');
+      })
+    );
+    menu.addEventListener('close', () => botonesMenu.forEach((b) => b.setAttribute('aria-expanded', 'false')));
     menu.querySelector('[data-cerrar-menu]')?.addEventListener('click', cerrarMenu);
     // Esc: con la animación de salida
     menu.addEventListener('cancel', (e) => {
       e.preventDefault();
       cerrarMenu();
     });
-    // Al pasar a escritorio, fuera el menú
-    matchMedia('(min-width: 761px)').addEventListener('change', (e) => e.matches && menu.open && menu.close());
   }
 
   /* ====================== Buscador ====================== */
