@@ -183,7 +183,7 @@ const atajos = [
 <!-- Menú «sala» (todos los dispositivos): se abre como un foco que se enciende
      desde el botón. En escritorio, cada enlace ilumina una obra en la pared;
      abajo, la tira de series, los accesos rápidos y las redes. -->
-<dialog id="menu" class="menu" aria-label="Menú" data-menu data-lenis-prevent>
+<dialog id="menu" class="menu" aria-label="Menú" data-menu data-lenis-prevent tabindex="-1">
   <div class="menu__cabeza">
     <a class="menu__marca" href="/">
       <Firma alto="44px" />
@@ -218,6 +218,9 @@ const atajos = [
                     ↗
                   </span>
                 )}
+                <span class="menu__ir" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+                </span>
               </a>
             </li>
           ))
@@ -264,6 +267,7 @@ const atajos = [
                     {s.n} {s.n === 1 ? 'obra' : 'obras'}
                   </span>
                 </span>
+                <span class="menu__serie-ir" aria-hidden="true">→</span>
               </a>
             </li>
           ))}
@@ -902,6 +906,10 @@ const atajos = [
   .menu::backdrop {
     background: transparent;
   }
+  /* Al abrir, el foco va al propio menú (sin recuadro); con Tab se recorre igual */
+  .menu:focus {
+    outline: none;
+  }
   .menu__cabeza {
     display: flex;
     align-items: center;
@@ -1024,6 +1032,18 @@ const atajos = [
     font-size: 20px;
     color: var(--accent-on-dark);
   }
+  .menu__ir,
+  .menu__serie-ir {
+    display: none;
+  }
+  .menu__enlace:active {
+    background: rgba(244, 241, 234, 0.04);
+  }
+  .menu__nombre {
+    align-self: flex-start;
+    padding-bottom: 0.04em;
+    background: linear-gradient(var(--accent-on-dark), var(--accent-on-dark)) no-repeat 0 100% / 0 2px;
+  }
   /* La pared solo existe en pantallas anchas */
   .menu__sala {
     display: none;
@@ -1080,11 +1100,17 @@ const atajos = [
     text-decoration: none;
     transition:
       background 0.25s ease,
-      border-color 0.25s ease;
+      border-color 0.25s ease,
+      transform 0.35s var(--ease-out);
   }
-  .menu__serie:hover {
+  .menu__serie:hover,
+  .menu__serie:focus-visible {
     background: rgba(244, 241, 234, 0.06);
-    border-color: rgba(244, 241, 234, 0.3);
+    border-color: var(--accent-on-dark);
+    transform: translateY(-3px);
+  }
+  .menu__serie:hover .menu__serie-titulo {
+    color: #fff;
   }
   .menu__serie-img {
     display: block;
@@ -1146,8 +1172,16 @@ const atajos = [
     text-decoration: none;
     cursor: pointer;
   }
+  .menu__accion {
+    transition:
+      background 0.25s ease,
+      border-color 0.25s ease,
+      transform 0.3s var(--ease-out);
+  }
   .menu__accion:hover {
     background: rgba(244, 241, 234, 0.08);
+    border-color: rgba(244, 241, 234, 0.6);
+    transform: translateY(-2px);
   }
   /* Interruptor del modo noche */
   .menu__interruptor {
@@ -1247,8 +1281,90 @@ const atajos = [
       color: var(--sala-texto) !important;
       transform: translateX(14px);
     }
-    .menu__enlace:hover .menu__flecha,
-    .menu__enlace:focus-visible .menu__flecha {
+    .menu__flecha {
+      display: none;
+    }
+    /* Fila: un velo de luz, el subrayado bermellón que se dibuja, el número
+       y la descripción que se encienden y la flecha en su círculo */
+    .menu__enlace::before {
+      content: '';
+      position: absolute;
+      inset: 0 -14px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(244, 241, 234, 0.05), transparent 80%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+    .menu__nombre {
+      transition:
+        transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+        color 0.3s ease,
+        background-size 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .menu__num,
+    .menu__meta {
+      transition:
+        color 0.3s ease,
+        transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .menu__ir {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      border: 1px solid rgba(244, 241, 234, 0.28);
+      border-radius: 50%;
+      color: var(--sala-texto);
+      opacity: 0;
+      transform: translateX(-16px) scale(0.85);
+      transition:
+        opacity 0.3s ease,
+        transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+        background 0.3s ease,
+        border-color 0.3s ease;
+    }
+    .menu__enlace:hover::before,
+    .menu__enlace:focus-visible::before {
+      opacity: 1;
+    }
+    .menu__enlace:hover .menu__nombre,
+    .menu__enlace:focus-visible .menu__nombre {
+      background-size: 100% 2px;
+    }
+    .menu__enlace:hover .menu__num,
+    .menu__enlace:focus-visible .menu__num {
+      color: var(--sala-texto);
+      transform: translateX(6px);
+    }
+    .menu__enlace:hover .menu__meta,
+    .menu__enlace:focus-visible .menu__meta {
+      color: var(--sala-texto);
+      transform: translateX(14px);
+    }
+    .menu__enlace:hover .menu__ir,
+    .menu__enlace:focus-visible .menu__ir {
+      opacity: 1;
+      transform: none;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .menu__serie {
+      padding-right: 14px;
+    }
+    .menu__serie-ir {
+      display: inline-block;
+      margin-left: 2px;
+      color: var(--accent-on-dark);
+      opacity: 0;
+      transform: translateX(-6px);
+      transition:
+        opacity 0.3s ease,
+        transform 0.4s var(--ease-out);
+    }
+    .menu__serie:hover .menu__serie-ir,
+    .menu__serie:focus-visible .menu__serie-ir {
       opacity: 1;
       transform: none;
     }
@@ -1377,6 +1493,11 @@ const atajos = [
   }
   @media (prefers-reduced-motion: reduce) {
     .menu__nombre,
+    .menu__num,
+    .menu__meta,
+    .menu__ir,
+    .menu__accion,
+    .menu__serie-ir,
     .menu__flecha,
     .menu__cuadro,
     .menu__serie,
@@ -1917,6 +2038,8 @@ const atajos = [
         menu.style.setProperty('--oy', `${((r.top + r.height / 2) / innerHeight) * 100}%`);
         inicial();
         menu.showModal();
+        // El foco, en el propio menú (sin recuadro sobre la firma); Tab recorre los enlaces
+        menu.focus({ preventScroll: true });
         b.setAttribute('aria-expanded', 'true');
       })
     );
