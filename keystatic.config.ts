@@ -175,6 +175,17 @@ export default config({
           description: 'Las obras con número menor aparecen antes.',
           defaultValue: 100,
         }),
+        // La foto va arriba, junto a título, serie y orden, para no tener que bajar a buscarla.
+        imagen: imagenObra(
+          'Imagen principal',
+          'Foto en alta resolución (mínimo 2500 px en el lado largo). Se usa para la lupa.',
+          true
+        ),
+        alt: fields.text({
+          label: 'Descripción de la imagen (texto alternativo)',
+          description: 'Qué se ve en la obra, para personas que no pueden verla. Si se deja vacío se usa el título.',
+          multiline: true,
+        }),
         tecnica: fields.conditional(
           fields.select({
             label: 'Técnica',
@@ -288,16 +299,6 @@ export default config({
             { label: 'No a la venta', value: 'no-a-la-venta' },
           ],
           defaultValue: 'sin-indicar',
-        }),
-        imagen: imagenObra(
-          'Imagen principal',
-          'Foto en alta resolución (mínimo 2500 px en el lado largo). Se usa para la lupa.',
-          true
-        ),
-        alt: fields.text({
-          label: 'Descripción de la imagen (texto alternativo)',
-          description: 'Qué se ve en la obra, para personas que no pueden verla. Si se deja vacío se usa el título.',
-          multiline: true,
         }),
         imagenPlancha: imagenObra(
           'Imagen de la plancha (opcional)',

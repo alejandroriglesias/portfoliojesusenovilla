@@ -34,13 +34,19 @@ const porFila = Math.max(5, Math.ceil(obras.length / FILAS));
 const piezas = await Promise.all(
   obras.map(async (o, i) => {
     const src = o.data.imagen;
-    const img = await getImage({ src, width: Math.min(src.width, 720), format: 'webp', quality: 78 });
+    // Varios anchos: el navegador baja el que corresponde a la altura de la fila
+    const anchos = [...new Set([360, 540, 720].map((w) => Math.min(w, src.width)))];
+    const img = await getImage({ src, widths: anchos, format: 'webp', quality: 78 });
+    const ratio = src.width / src.height;
     const color = (await paletaDe(o))[0];
     return {
       href: `/obra/${o.id}`,
       color,
       src: img.src,
-      ratio: +(src.width / src.height).toFixed(4),
+      srcset: img.srcSet.attribute,
+      // Ancho en pantalla = alto de la fila (46vh; 34vh en móvil) × proporción
+      sizes: `(max-width: 640px) ${Math.round(ratio * 34)}vh, ${Math.round(ratio * 46)}vh`,
+      ratio: +ratio.toFixed(4),
       titulo: o.data.titulo,
       meta: [etiquetas[i], o.data.anio].filter(Boolean).join(' · '),
       alt: o.data.alt ?? o.data.titulo,
@@ -87,7 +93,17 @@ const legales = (await getCollection('legal')).sort((a, b) => a.data.orden - b.d
                           aria-hidden={foco ? undefined : 'true'}
                           style={`--ratio: ${p.ratio}; --color-obra: ${p.color}`}
                         >
-                          <img src={p.src} alt={foco ? p.alt : ''} decoding="async" draggable="false" data-fundido fetchpriority={tanda === 0 && f < 2 ? 'high' : 'low'} />
+                          <img
+                            src={p.src}
+                            srcset={p.srcset}
+                            sizes={p.sizes}
+                            alt={foco ? p.alt : ''}
+                            decoding="async"
+                            draggable="false"
+                            data-fundido
+                            loading={tanda === 0 && copia === 0 && f < 2 ? 'eager' : 'lazy'}
+                            fetchpriority={tanda === 0 && copia === 0 && f < 2 && fila.indexOf(p) < 3 ? 'high' : 'low'}
+                          />
                           <span class="pieza__cartela">
                             <span class="pieza__titulo">{p.titulo}</span>
                             <span class="pieza__meta">{p.meta}</span>
@@ -108,6 +124,11 @@ const legales = (await getCollection('legal')).sort((a, b) => a.data.orden - b.d
 
     <h1 id="deriva-titulo" class="deriva__nombre" data-ajustar><span>Jesús</span> <span>Senovilla</span></h1>
     <p class="deriva__lema" aria-hidden="true">Óleo · Acuarela · Grabado</p>
+    <!-- Llamada a la acción: entrar en la obra o escribir por una obra -->
+    <div class="deriva__cta">
+      <a class="deriva__boton deriva__boton--lleno" href="/obra">Ver la obra <span aria-hidden="true">→</span></a>
+      <a class="deriva__boton" href="/contacto#formulario">Me interesa una obra</a>
+    </div>
 
     <div class="deriva__pie">
       <p class="deriva__pista" aria-hidden="true">
@@ -366,6 +387,54 @@ const legales = (await getCollection('legal')).sort((a, b) => a.data.orden - b.d
     mix-blend-mode: difference;
     pointer-events: none;
   }
+  .deriva__cta {
+    position: absolute;
+    z-index: 5;
+    left: 0;
+    right: 0;
+    top: calc(50% + clamp(56px, calc((100vw - 2 * var(--gutter)) * 0.66 / 4.95), 300px) * 0.42 + 40px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 var(--gutter);
+  }
+  .deriva__boton {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: var(--radius-pill);
+    background: rgba(250, 250, 248, 0.94);
+    color: #141414;
+    font: 600 15px/1 var(--font-body);
+    text-decoration: none;
+    box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    transition:
+      transform 0.3s var(--ease-out),
+      background 0.25s ease;
+  }
+  .deriva__boton--lleno {
+    background: #141414;
+    color: #fafaf8;
+  }
+  .deriva__boton:hover {
+    transform: translateY(-2px);
+    background: #fff;
+  }
+  .deriva__boton--lleno:hover {
+    background: var(--accent-fondo);
+    color: #fff;
+  }
+  .deriva__boton span {
+    transition: transform 0.3s var(--ease-out);
+  }
+  .deriva__boton:hover span {
+    transform: translateX(4px);
+  }
   .deriva__pie {
     position: absolute;
     left: var(--gutter);
@@ -521,6 +590,14 @@ const legales = (await getCollection('legal')).sort((a, b) => a.data.orden - b.d
     }
     .deriva__lema {
       top: calc(50% + clamp(56px, calc((100vw - 2 * var(--gutter)) / 3.3), 130px) * 0.95);
+    }
+    .deriva__cta {
+      top: calc(50% + clamp(56px, calc((100vw - 2 * var(--gutter)) / 3.3), 130px) * 0.95 + 36px);
+    }
+    .deriva__boton {
+      min-height: 46px;
+      padding: 0 20px;
+      font-size: 14px;
     }
     /* En móvil, banda clara esmerilada para que se lea sobre las obras */
     .deriva__pie {

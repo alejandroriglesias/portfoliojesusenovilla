@@ -7,7 +7,13 @@
  *   FormSubmit y vuelve a /contacto?enviado=1.
  * - La primera vez, FormSubmit manda al buzón un correo de activación: hay que
  *   pulsar «Activate» una sola vez para que empiecen a llegar los mensajes.
- * - Antispam: campo trampa «_honey» (invisible para personas).
+ * - Antispam, por capas:
+ *   · campo trampa «_honey» (invisible para personas; FormSubmit descarta el envío);
+ *   · tiempo mínimo: lo que se envía en menos de 3 s desde que carga la página es
+ *     un robot y se descarta en silencio (sin avisarle);
+ *   · más de dos enlaces en el mensaje: se pide quitarlos;
+ *   · lista negra de FormSubmit («_blacklist») con frases típicas de spam;
+ *   · sin JavaScript, FormSubmit muestra su propio captcha antes de enviar.
  * - Admite ?obra=Título para rellenar el asunto desde la ficha de una obra.
  */
 interface Props {
@@ -33,7 +39,13 @@ const vuelta = new URL('/contacto?enviado=1#formulario', Astro.site ?? Astro.url
     <form class="form__campos" action={destino} method="POST" data-formulario={`https://formsubmit.co/ajax/${email}`} novalidate>
       <input type="hidden" name="_subject" value="Nueva consulta desde la web" data-asunto-oculto />
       <input type="hidden" name="_template" value="table" />
-      <input type="hidden" name="_captcha" value="false" />
+      <!-- Sin JavaScript, captcha de FormSubmit; con JavaScript se envía por AJAX (sin captcha) -->
+      <input type="hidden" name="_captcha" value="true" />
+      <input
+        type="hidden"
+        name="_blacklist"
+        value="viagra, cialis, casino, apuestas, bitcoin, crypto, criptomoneda, forex, préstamo rápido, seo services, servicios seo, backlinks, guest post, web design services, marketing services, porn, escort"
+      />
       <input type="hidden" name="_next" value={vuelta} />
       <!-- Trampa para robots: las personas no lo ven ni lo rellenan -->
       <div class="form__trampa" aria-hidden="true">
@@ -93,6 +105,8 @@ const vuelta = new URL('/contacto?enviado=1#formulario', Astro.site ?? Astro.url
       const asunto = form.querySelector<HTMLInputElement>('[data-asunto]')!;
       const asuntoOculto = form.querySelector<HTMLInputElement>('[data-asunto-oculto]')!;
       const motivo = form.querySelector<HTMLSelectElement>('#f-motivo')!;
+      const mensaje = form.querySelector<HTMLTextAreaElement>('#f-mensaje')!;
+      const cargado = Date.now();
 
       const params = new URLSearchParams(location.search);
       const obra = params.get('obra');
@@ -108,11 +122,25 @@ const vuelta = new URL('/contacto?enviado=1#formulario', Astro.site ?? Astro.url
           malo?.focus();
           return;
         }
+        // Antispam: demasiados enlaces → se pide quitarlos
+        if ((mensaje.value.match(/https?:\/\/|www\./gi) ?? []).length > 2) {
+          this.mostrar(estado, 'error', 'Por favor, quita los enlaces del mensaje (como mucho dos).');
+          mensaje.focus();
+          return;
+        }
+        // Antispam: enviado en menos de 3 s → robot; se descarta en silencio
+        if (Date.now() - cargado < 3000) {
+          form.reset();
+          this.mostrar(estado, 'ok', 'Mensaje enviado. Te responderé pronto.');
+          return;
+        }
         asuntoOculto.value = `Web · ${motivo.value}${asunto.value.trim() ? `: ${asunto.value.trim()}` : ''}`;
         boton.disabled = true;
         this.mostrar(estado, 'enviando', 'Enviando…');
         try {
-          const datos = Object.fromEntries(new FormData(form).entries());
+          const datos: Record<string, FormDataEntryValue> = Object.fromEntries(new FormData(form).entries());
+          // Por AJAX no hay captcha (FormSubmit solo lo muestra en el envío normal)
+          datos._captcha = 'false';
           const r = await fetch(form.dataset.formulario!, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -294,7 +322,7 @@ const vuelta = new URL('/contacto?enviado=1#formulario', Astro.site ?? Astro.url
     transition: background 0.3s ease;
   }
   .form__boton:hover {
-    background: var(--accent);
+    background: var(--accent-fondo);
   }
   .form__boton:disabled {
     opacity: 0.6;
@@ -317,7 +345,7 @@ const vuelta = new URL('/contacto?enviado=1#formulario', Astro.site ?? Astro.url
     font-weight: 600;
   }
   .form__estado[data-tipo='error'] {
-    color: var(--accent);
+    color: var(--accent-texto);
     font-weight: 600;
   }
   @media (prefers-color-scheme: dark) {

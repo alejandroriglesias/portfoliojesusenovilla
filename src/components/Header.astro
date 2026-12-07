@@ -576,8 +576,8 @@ const atajos = [
   }
   .cabecera__cta:hover,
   .cabecera__cta:focus-visible {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: var(--accent-fondo);
+    border-color: var(--accent-fondo);
     color: var(--on-accent);
     transform: translateY(-2px);
     box-shadow: 0 12px 26px -10px rgba(200, 55, 26, 0.6);
@@ -709,8 +709,8 @@ const atajos = [
   }
   :global(html[data-cabecera='oscuro']) .cabecera--solida .cabecera__cta:hover,
   :global(html[data-cabecera='oscuro']) .cabecera--solida .cabecera__cta:focus-visible {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: var(--accent-fondo);
+    border-color: var(--accent-fondo);
     color: var(--on-accent);
   }
   :global(html[data-cabecera='oscuro']) .cabecera--solida :focus-visible {
@@ -794,8 +794,8 @@ const atajos = [
   }
   :global(html[data-cabecera-boton='oscuro']) .cabecera--superpuesta .cabecera__cta:hover,
   :global(html[data-cabecera-boton='oscuro']) .cabecera--superpuesta .cabecera__cta:focus-visible {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: var(--accent-fondo);
+    border-color: var(--accent-fondo);
     color: var(--on-accent);
   }
   :global(html[data-cabecera='oscuro']) .cabecera--superpuesta .cabecera__nav :focus-visible,
@@ -878,7 +878,7 @@ const atajos = [
   .menu {
     --sala: #141210;
     --sala-texto: #f4f1ea;
-    --sala-tenue: rgba(244, 241, 234, 0.62);
+    --sala-tenue: rgba(244, 241, 234, 0.72); /* AAA sobre la sala */
     --sala-linea: rgba(244, 241, 234, 0.13);
     --ox: 100%;
     --oy: 0%;
@@ -1274,7 +1274,7 @@ const atajos = [
     }
     /* La lista «se apaga» salvo el enlace que se mira */
     .menu__lista:has(.menu__enlace:hover, .menu__enlace:focus-visible) .menu__nombre {
-      color: rgba(244, 241, 234, 0.32);
+      color: rgba(244, 241, 234, 0.55); /* sigue legible (AAA texto grande) */
     }
     .menu__enlace:hover .menu__nombre,
     .menu__enlace:focus-visible .menu__nombre {
@@ -1653,7 +1653,7 @@ const atajos = [
   }
   .buscador__resultados :global(mark) {
     background: none;
-    color: var(--accent);
+    color: var(--accent-texto);
     font-weight: inherit;
   }
   .buscador__resultados :global(.buscador__ir) {
@@ -1738,11 +1738,26 @@ const atajos = [
     return (0.2126 * +r + 0.7152 * +g + 0.0722 * +b) / 255;
   };
   const miniaturas = new WeakMap<HTMLImageElement, Uint8ClampedArray | null>();
+  const decodificando = new WeakSet<HTMLImageElement>();
+  const decodificadas = new WeakSet<HTMLImageElement>();
   const N = 24;
   const lumFoto = (img: HTMLImageElement, x: number, y: number) => {
     if (!img.complete || !img.naturalWidth) return null;
     let datos = miniaturas.get(img);
     if (datos === undefined) {
+      // Primero se decodifica fuera del hilo principal (img.decode); mientras
+      // tanto vale el color de fondo. Así no se bloquea la página al cargar.
+      if (!decodificadas.has(img)) {
+        if (!decodificando.has(img)) {
+          decodificando.add(img);
+          const listo = () => {
+            decodificadas.add(img);
+            actualizar();
+          };
+          img.decode().then(listo, listo);
+        }
+        return null;
+      }
       try {
         const c = document.createElement('canvas');
         c.width = N;
@@ -1838,7 +1853,8 @@ const atajos = [
   addEventListener('load', actualizar);
   document.addEventListener('load', actualizar, true); // cada foto que termina de cargar
   // Sobre fondos que se mueven solos (portada, carruseles) se repasa a menudo.
-  if (superpuesta) setInterval(() => !document.hidden && actualizar(), 400);
+  // Solo donde el fondo se mueve de verdad (el muro de la portada).
+  if (superpuesta && document.querySelector('[data-escenario]')) setInterval(() => !document.hidden && actualizar(), 400);
   actualizar();
 
   /* ====================== Resaltado que se desliza ====================== */

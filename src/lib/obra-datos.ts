@@ -111,7 +111,18 @@ export function recortar(texto: string, max: number): string {
 /** «Ajos — Acuarela original de Jesús Senovilla (2023)» */
 export function tituloSeo(obra: Obra, tecnica: string): string {
   const d = obra.data;
-  return limpio(d.seo.titulo) ?? `${d.titulo} — ${tecnica} original de Jesús Senovilla${d.anio ? ` (${d.anio})` : ''}`;
+  const manual = limpio(d.seo.titulo);
+  if (manual) return manual;
+  // Google corta hacia los 60 caracteres: de la forma completa a la más corta.
+  const anio = d.anio ? ` (${d.anio})` : '';
+  const opciones = [
+    `${d.titulo} — ${tecnica} original de Jesús Senovilla${anio}`,
+    `${d.titulo} — ${tecnica} de Jesús Senovilla${anio}`,
+    `${d.titulo} — ${tecnica} de Jesús Senovilla`,
+    `${d.titulo} — ${tecnica}, Jesús Senovilla`,
+    `${d.titulo} — Jesús Senovilla`,
+  ];
+  return opciones.find((t) => t.length <= 60) ?? opciones[opciones.length - 1];
 }
 
 /** Descripción para buscadores: la del CMS o una con técnica, año, medidas, papel y el principio del texto. */
@@ -131,5 +142,13 @@ export function descripcionSeo(obra: Obra, tecnica: string): string {
     .join(', ');
   const texto = limpio(d.entradilla) ?? limpio(textoPlano(obra.body)) ?? limpio(d.alt);
   const base = d.titulo && !/^sin t[ií]tulo$/i.test(d.titulo) ? `«${d.titulo}»: ${ficha.charAt(0).toLowerCase()}${ficha.slice(1)}.` : `${ficha}.`;
-  return recortar(texto ? `${base} ${texto}` : base, 155);
+  let desc = texto ? `${base} ${texto}` : base;
+  // Si queda corta (obra sin texto ni medidas), una frase útil para quien busca.
+  if (desc.length < 110) {
+    const seVende = d.estado !== 'vendida' && d.estado !== 'no-a-la-venta';
+    desc += seVende
+      ? ' Obra única: consulta disponibilidad y precio directamente con el artista.'
+      : ' Forma parte del catálogo de óleo, acuarela y grabado de Jesús Senovilla.';
+  }
+  return recortar(desc, 155);
 }

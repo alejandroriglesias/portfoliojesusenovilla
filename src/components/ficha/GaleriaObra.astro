@@ -51,7 +51,8 @@ const datos = await Promise.all(
       format: 'webp',
       quality: 82,
     });
-    const grande = await getImage({ src: v.imagen, width: Math.min(w, 3000), format: 'webp', quality: 86 });
+    // Para la lupa y «Ver completa»: 2000 px bastan (3000 pesaban ~750 KB)
+    const grande = await getImage({ src: v.imagen, width: Math.min(w, 2000), format: 'webp', quality: 82 });
     // La principal (la que se ve al entrar) va además en AVIF, más ligera, y en
     // JPG para navegadores antiguos; el navegador elige con <picture>.
     // AVIF tarda unas 5 veces más que WebP en generarse: solo tres anchos

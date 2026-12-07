@@ -25,7 +25,12 @@ const obras = await getObrasDeTecnica(tecnica.id);
 const etiquetas = await Promise.all(obras.map(etiquetaTecnica));
 const subtecnicas = esPrincipalGrabado ? await getTecnicas('grabado') : [];
 const nombrePlural = esGrabado ? t.nombre : `${t.nombre}s`;
-const descripcion = t.resumen && !t.resumen.startsWith('[') ? t.resumen : `Obras de Jesús Senovilla en ${t.nombre.toLowerCase()}.`;
+const descripcion =
+  t.resumen && !t.resumen.startsWith('[')
+    ? t.resumen
+    : esGrabado
+      ? `Grabados de Jesús Senovilla en ${t.nombre.toLowerCase()}: estampas originales de edición limitada, sacadas de sus propias planchas.`
+      : `Obras de Jesús Senovilla en ${t.nombre.toLowerCase()}: obra original a la venta directamente del artista.`;
 const migas = [
   { nombre: 'Inicio', href: '/' },
   { nombre: 'Obra', href: '/obra' },

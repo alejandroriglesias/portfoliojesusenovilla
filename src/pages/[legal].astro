@@ -8,6 +8,7 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Prosa from '../components/Prosa.astro';
 import { fechaISO, fechaLarga } from '../lib/fechas';
+import { recortar } from '../lib/obra-datos';
 
 type Legal = CollectionEntry<'legal'>;
 
@@ -26,7 +27,7 @@ const { Content, headings } = await render(pagina);
 const apartados = headings.filter((h) => h.depth === 2);
 ---
 
-<BaseLayout titulo={d.titulo} descripcion={d.resumen}>
+<BaseLayout titulo={d.titulo} descripcion={d.resumen ? recortar(d.resumen.replace(/\s+/g, ' '), 158) : undefined}>
   <article class="legal">
     <header class="legal__cabeza">
       <p class="legal__eti"><span class="punto" aria-hidden="true"></span>Información legal</p>

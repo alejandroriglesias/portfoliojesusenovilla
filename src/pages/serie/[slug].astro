@@ -24,7 +24,8 @@ const etiquetas = await Promise.all(obras.map(etiquetaTecnica));
 const tieneTexto = !!serie.body?.trim() && !esMarcador(serie.body.trim());
 const { Content: Texto } = await render(serie);
 const entradilla = s.entradilla && !esMarcador(s.entradilla) ? s.entradilla : undefined;
-const descripcion = entradilla ?? `Serie «${s.titulo}» de Jesús Senovilla: ${obras.length} ${obras.length === 1 ? 'obra' : 'obras'}.`;
+const cola = `Serie de ${obras.length} ${obras.length === 1 ? 'obra' : 'obras'} de Jesús Senovilla.`;
+const descripcion = entradilla ? (entradilla.length < 110 ? `${entradilla} ${cola}` : entradilla) : `Serie «${s.titulo}»: ${cola}`;
 const migas = [
   { nombre: 'Inicio', href: '/' },
   { nombre: 'Obra', href: '/obra' },

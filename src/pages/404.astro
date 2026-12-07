@@ -1,45 +1,253 @@
 ---
-/** Página no encontrada. */
+/**
+ * Página no encontrada: un marco vacío colgado en la pared, con su cartela de
+ * museo, y salidas claras (obra, series, buscador, inicio) más una tira de
+ * obras para seguir mirando.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import TiraObras from '../components/obra/TiraObras.astro';
+import { getObras } from '../lib/contenido';
+
+// Para seguir mirando: las destacadas y, después, las más recientes con año.
+const obras = await getObras();
+const destacadas = obras.filter((o) => o.data.destacada);
+const recientes = [...obras].filter((o) => o.data.anio).sort((a, b) => (b.data.anio ?? 0) - (a.data.anio ?? 0));
+const seleccion = [...new Set([...destacadas, ...recientes])].slice(0, 8);
 ---
 
-<BaseLayout titulo="Página no encontrada" descripcion="Esta página no existe." noindex>
-  <section class="contenedor no-encontrada" aria-labelledby="h1-404">
-    <p class="etiqueta">Error 404</p>
-    <h1 id="h1-404" class="no-encontrada__h1" data-ajustar>Aquí no hay<br />ninguna obra<span class="acento">.</span></h1>
-    <p class="no-encontrada__texto">La página que buscas no existe o ha cambiado de dirección.</p>
-    <div class="no-encontrada__botones">
-      <a class="boton boton--acento" href="/obra">Ver toda la obra</a>
-      <a class="boton boton--borde" href="/">Ir al inicio</a>
+<BaseLayout
+  titulo="Página no encontrada"
+  descripcion="La página que buscas no existe o ha cambiado de dirección. Sigue por la obra, las series o el buscador de la web de Jesús Senovilla."
+  noindex
+>
+  <section class="nf" aria-labelledby="h1-404">
+    <div class="nf__in">
+      <div class="nf__pared" aria-hidden="true">
+        <span class="nf__clavo"></span>
+        <svg class="nf__hilo" viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M50 3 L6 34 M50 3 L94 34" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" /></svg>
+        <div class="nf__marco">
+          <div class="nf__paspartu">
+            <div class="nf__hueco"></div>
+          </div>
+        </div>
+        <div class="nf__cartela">
+          <strong>Sin título (404)</strong>
+          <span>Técnica: página desaparecida</span>
+          <span>Medidas: 0 × 0 cm</span>
+        </div>
+      </div>
+
+      <div class="nf__texto">
+        <p class="etiqueta">Error 404</p>
+        <h1 id="h1-404" class="nf__h1">Aquí no hay<br />ninguna obra<span class="acento">.</span></h1>
+        <p class="nf__p">
+          La página que buscas no existe o ha cambiado de dirección. Si llegaste desde la web anterior, la obra sigue aquí:
+          búscala o empieza por el índice.
+        </p>
+        <div class="nf__botones">
+          <a class="boton boton--acento" href="/obra">Ver toda la obra</a>
+          <button class="boton boton--borde" type="button" data-abrir-buscador>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
+            Buscar una obra
+          </button>
+        </div>
+        <ul class="nf__enlaces" role="list">
+          <li><a href="/series">Series</a></li>
+          <li><a href="/tecnicas">Técnicas</a></li>
+          <li><a href="/contacto">Contacto</a></li>
+          <li><a href="/">Inicio</a></li>
+        </ul>
+      </div>
     </div>
   </section>
+
+  {
+    seleccion.length > 0 && (
+      <section class="nf__mas" aria-labelledby="nf-mas">
+        <h2 id="nf-mas" class="nf__mas-titulo">Para seguir mirando</h2>
+        <TiraObras obras={seleccion} etiqueta="Obras para seguir mirando" fin={{ href: '/obra', texto: 'Toda la obra' }} />
+      </section>
+    )
+  }
 </BaseLayout>
 
 <style>
-  .no-encontrada {
+  .nf {
+    background: var(--textura), var(--band);
+    border-bottom: 1px solid var(--line);
+  }
+  .nf__in {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: clamp(56px, 8vw, 120px) var(--gutter);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    gap: 48px clamp(40px, 7vw, 120px);
+  }
+
+  /* ---------- El marco vacío ---------- */
+  .nf__pared {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 28px;
-    padding-block: clamp(72px, 10vw, 144px);
+    align-items: center;
+    padding-top: 34px;
   }
-  .no-encontrada__h1 {
-    font-weight: 800;
-    font-size: clamp(40px, 8vw, 132px);
+  .nf__clavo {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #8a8780, #3b3935);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+  }
+  .nf__hilo {
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    width: min(70%, 260px);
+    height: 36px;
+    transform: translateX(-50%);
+    color: rgba(20, 16, 10, 0.4);
+  }
+  .nf__marco {
+    width: min(100%, 380px);
+    aspect-ratio: 4 / 5;
+    padding: 16px;
+    background:
+      linear-gradient(135deg, rgba(255, 246, 228, 0.28), transparent 38%, transparent 62%, rgba(70, 42, 16, 0.22)),
+      linear-gradient(90deg, #c9a377, #b98f60 35%, #c79e6e 62%, #b68a5b);
+    box-shadow:
+      inset 0 0 0 1px rgba(92, 60, 28, 0.35),
+      0 2px 4px rgba(20, 16, 10, 0.12),
+      0 30px 60px -24px rgba(20, 16, 10, 0.45);
+    transform: rotate(-2.5deg);
+    transform-origin: 50% -30px;
+  }
+  .nf__paspartu {
+    height: 100%;
+    padding: 18%;
+    background: linear-gradient(160deg, #fbfaf7, #f0ede6);
+    box-shadow: inset 0.3em 0.3em 0.6em rgba(0, 0, 0, 0.14);
+  }
+  /* Donde iba la obra: solo la marca que deja el cuadro al descolgarlo */
+  .nf__hueco {
+    height: 100%;
+    border: 1px dashed rgba(20, 16, 10, 0.28);
+    background: repeating-linear-gradient(-45deg, transparent 0 10px, rgba(20, 16, 10, 0.035) 10px 11px);
+  }
+  .nf__cartela {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 28px;
+    padding: 12px 16px;
+    min-width: 200px;
+    background: var(--textura), var(--paper);
+    box-shadow: 0 1px 2px rgba(20, 16, 10, 0.12);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--text-soft);
+  }
+  .nf__cartela strong {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 18px;
+    color: var(--ink);
+  }
+
+  /* ---------- Texto y salidas ---------- */
+  .nf__texto {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .nf__h1 {
+    font-weight: 400;
+    font-size: clamp(44px, 6.4vw, 104px);
     line-height: 0.92;
     letter-spacing: -0.015em;
   }
   .acento {
     color: var(--accent);
   }
-  .no-encontrada__texto {
+  .nf__p {
     margin: 0;
-    max-width: 520px;
-    font-size: 20px;
+    max-width: 34em;
+    font-size: 18px;
+    line-height: 1.6;
     color: var(--text-soft);
   }
-  .no-encontrada__botones {
+  .nf__botones {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+  }
+  .nf__botones svg {
+    flex: 0 0 auto;
+  }
+  .nf__enlaces {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+  }
+  .nf__enlaces a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-weight: 600;
+    color: var(--ink);
+    text-underline-offset: 4px;
+  }
+  .nf__mas {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: clamp(48px, 6vw, 88px) var(--gutter) clamp(64px, 8vw, 112px);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .nf__mas-titulo {
+    font-weight: 400;
+    font-size: clamp(30px, 3vw, 42px);
+    line-height: 1;
+  }
+  @media (max-width: 860px) {
+    .nf__in {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .nf__pared {
+      order: 2;
+    }
+    .nf__marco {
+      width: min(70%, 300px);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nf__marco {
+      animation: balanceo 2.4s cubic-bezier(0.3, 0, 0.2, 1) 0.3s both;
+    }
+  }
+  /* Como si se acabara de descolgar la obra: un leve balanceo hasta quedarse torcido */
+  @keyframes balanceo {
+    0% {
+      transform: rotate(4deg);
+    }
+    35% {
+      transform: rotate(-5deg);
+    }
+    65% {
+      transform: rotate(-1deg);
+    }
+    100% {
+      transform: rotate(-2.5deg);
+    }
   }
 </style>
