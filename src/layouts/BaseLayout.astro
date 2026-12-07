@@ -103,7 +103,7 @@ const canonica = Astro.site ? new URL(canonicaProp ?? rutaLimpia(Astro.url.pathn
       // Copia de pruebas en *.workers.dev: que no se indexe (el dominio bueno es el de la canónica).
       if (/\.workers\.dev$/.test(location.hostname)) document.querySelector('[data-robots]').setAttribute('content', 'noindex, follow');
     </script>
-    <!-- «J.» en Instrument Serif con el punto bermellón (scripts/generar-favicon.mjs) -->
+    <!-- Sello bermellón con «JS» en Instrument Serif (scripts/generar-favicon.mjs) -->
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

@@ -725,6 +725,23 @@ export default config({
           ],
           defaultValue: 'luz',
         }),
+        menu: fields.object(
+          {
+            obra: fields.relationship({ label: 'Obra', collection: 'obras' }),
+            series: fields.relationship({ label: 'Series', collection: 'obras' }),
+            tecnicas: fields.relationship({
+              label: 'Técnicas',
+              description: 'Si es un grabado con foto de la plancha, sale la plancha.',
+              collection: 'obras',
+            }),
+            contacto: fields.relationship({ label: 'Contacto', collection: 'obras' }),
+          },
+          {
+            label: 'Imágenes del menú',
+            description:
+              'La obra que aparece al pasar por cada enlace del menú lateral. Si se deja vacío, se elige sola. «Sobre mí» usa el retrato.',
+          }
+        ),
         frasePortada: fields.text({ label: 'Frase de portada', multiline: true }),
         avisoPortada: fields.text({
           label: 'Aviso en la portada',

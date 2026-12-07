@@ -4,6 +4,12 @@
   "taller": "[Ciudad]",
   "encargos": "[Sí / Consultar]",
   "portadaActiva": "deriva",
+  "menu": {
+    "obra": "repollo",
+    "series": "atardecer-castillo-cuellar",
+    "tecnicas": "cardo-mariano",
+    "contacto": "sin-titulo-20201210"
+  },
   "frasePortada": "[Una frase sobre tu obra: qué te interesa pintar o grabar y cómo lo trabajas.]",
   "condicionesEnvio": "[condiciones de envío]",
   "edicionRevista": "Nº 01 — Invierno 2026",

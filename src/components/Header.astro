@@ -52,12 +52,15 @@ const principales = await getTecnicas('principal');
 const sobreMi = await getSobreMi();
 // Para «Obra», una obra en color (el grabado ya sale en «Técnicas»): una
 // destacada que no sea grabado o, si no hay, el primer óleo.
+// Las obras elegidas en Ajustes → Imágenes del menú mandan sobre las automáticas.
+const elegida = (id?: string | null) => (id ? obras.find((o) => o.id === id) : undefined);
 const destacada =
+  elegida(ajustes.menu?.obra) ??
   obras.find((o) => o.data.destacada && o.data.tecnica.discriminant !== 'grabado') ??
   obras.find((o) => o.data.tecnica.discriminant === 'oleo') ??
   obras.find((o) => o.data.tecnica.discriminant !== 'grabado') ??
   obras[0];
-const grabado = obras.find((o) => o.data.tecnica.discriminant === 'grabado');
+const grabado = elegida(ajustes.menu?.tecnicas) ?? obras.find((o) => o.data.tecnica.discriminant === 'grabado');
 const mini = async (im?: ImageMetadata | null) =>
   im ? (await getImage({ src: im, width: Math.min(im.width, 200), format: 'webp', quality: 65 })).src : undefined;
 
@@ -74,8 +77,10 @@ const seriesBuscador = (
 // «Pared» del menú: una obra grande por enlace, que aparece al pasar por él.
 const grande = async (im?: ImageMetadata | null) =>
   im ? await getImage({ src: im, width: Math.min(im.width, 900), format: 'webp', quality: 74 }) : undefined;
-const acuarela = obras.find((o) => o.data.tecnica.discriminant === 'acuarela' && o.id !== destacada?.id);
-const portadaSeries = seriesBuscador[0]?.portada;
+const acuarela =
+  elegida(ajustes.menu?.contacto) ??
+  obras.find((o) => o.data.tecnica.discriminant === 'acuarela' && o.id !== destacada?.id);
+const portadaSeries = elegida(ajustes.menu?.series) ?? seriesBuscador[0]?.portada;
 const pie = (o?: (typeof obras)[number]) => (o ? o.data.titulo : undefined);
 
 const enlacesMenu = await Promise.all(
