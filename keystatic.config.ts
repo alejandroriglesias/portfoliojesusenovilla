@@ -488,6 +488,12 @@ export default config({
           directory: 'src/assets/tecnicas',
           publicPath: '../../assets/tecnicas/',
         }),
+        obra: fields.relationship({
+          label: 'Obra representativa',
+          description:
+            'Opcional. La obra que sale en la página Técnicas (en el panel de arriba y en el detalle ampliado). Si se deja vacío, la destacada o la primera.',
+          collection: 'obras',
+        }),
         orden: fields.integer({ label: 'Orden', defaultValue: 100 }),
         lema: fields.text({
           label: 'Lema',

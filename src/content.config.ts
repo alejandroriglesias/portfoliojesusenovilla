@@ -181,6 +181,8 @@ const tecnicas = defineCollection({
       resumen: textoOpcional,
       titular: textoOpcional,
       imagen: image().nullish(),
+      // Obra que representa la técnica en la página Técnicas (panel y detalle ampliado).
+      obra: z.string().nullish(),
       orden: z.number().default(100),
       lema: textoOpcional,
       materiales: z.array(z.string()).default([]),

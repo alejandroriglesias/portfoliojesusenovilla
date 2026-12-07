@@ -27,7 +27,9 @@ const TONOS: Record<string, 'banda' | 'papel' | 'tinta'> = { oleo: 'banda', acua
 const capitulos = await Promise.all(
   principales.map(async (t, i) => {
     const obras = await getObrasDeTecnica(t.id);
-    const rep = obras.find((o) => o.data.destacada) ?? obras[0];
+    // La elegida en el panel (Técnicas → Obra representativa); si no, la destacada o la primera.
+    const rep =
+      (t.data.obra && obras.find((o) => o.id === t.data.obra)) || obras.find((o) => o.data.destacada) || obras[0];
     const color = rep ? (await paletaDe(rep))[0] : undefined;
 
     // Panel de la cabecera: la imagen de la técnica (panel) o la de la obra
