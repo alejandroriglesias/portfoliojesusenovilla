@@ -70,6 +70,31 @@ const tituloFinal = tituloCompleto ?? (titulo ? `${titulo} — Jesús Senovilla`
 // manda «X-Robots-Tag: noindex» en ese dominio (lo que leen todos los buscadores).
 const robots = noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
 const canonica = Astro.site ? new URL(canonicaProp ?? rutaLimpia(Astro.url.pathname), Astro.site).href : undefined;
+
+// Google Analytics 4 (Ajustes → ID de medición). Queda en espera (type="text/plain")
+// y solo se ejecuta si el visitante acepta «Estadísticas» en el aviso de cookies
+// (lib/consentimiento). Mide únicamente en el dominio publicado: ni en local ni
+// en la copia de pruebas de *.workers.dev.
+const ga = ajustes.analytics?.trim().match(/^G-[A-Z0-9]{4,}$/)?.[0];
+const dominio = Astro.site ? new URL(Astro.site).hostname.replace(/^www\./, '') : undefined;
+const scriptGa =
+  ga && dominio
+    ? `(function () {
+  var id = ${JSON.stringify(ga)};
+  var h = location.hostname;
+  if (h !== ${JSON.stringify(dominio)} && h !== ${JSON.stringify('www.' + dominio)}) return;
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+  gtag('js', new Date());
+  gtag('config', id, { allow_google_signals: false });
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+  document.head.appendChild(s);
+})();`
+    : undefined;
 ---
 
 <!doctype html>
@@ -138,6 +163,7 @@ const canonica = Astro.site ? new URL(canonicaProp ?? rutaLimpia(Astro.url.pathn
     </main>
     {pie && <Footer />}
     <VolverArriba />
+    {scriptGa && <script is:inline type="text/plain" data-cookies="estadisticas" data-ga={ga} set:html={scriptGa} />}
     <AvisoCookies />
     <AjustarTexto />
   </body>

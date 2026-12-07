@@ -787,6 +787,14 @@ export default config({
           ],
           defaultValue: ['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended', 'CCBot'],
         }),
+        analytics: fields.text({
+          label: 'Google Analytics 4 (ID de medición)',
+          description:
+            'Empieza por «G-» (Analytics → Administrar → Flujos de datos). Vacío = sin estadísticas. Solo se activa en quien acepte las cookies de estadísticas.',
+          validation: {
+            pattern: { regex: /^(G-[A-Z0-9]{4,})?$/, message: 'Debe ser un ID tipo G-XXXXXXXXXX, o dejarse vacío.' },
+          },
+        }),
         seoTitulo: fields.text({ label: 'Título SEO por defecto' }),
         seoDescripcion: fields.text({ label: 'Descripción SEO por defecto', multiline: true }),
       },

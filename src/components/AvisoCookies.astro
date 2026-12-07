@@ -8,7 +8,11 @@
  * «Preferencias» si se rechaza y activa scripts en espera si se acepta.
  * «Aceptar» y «Rechazar» tienen el mismo peso. Se vuelve a abrir desde
  * «Configurar cookies» en el pie.
+ * «Estadísticas» (Google Analytics) solo aparece si hay ID en Ajustes.
  */
+import { getAjustes } from '../lib/ajustes';
+
+const conEstadisticas = /^G-[A-Z0-9]{4,}$/.test((await getAjustes()).analytics?.trim() ?? '');
 ---
 
 <aviso-cookies class="cookies tema-claro" hidden>
@@ -27,7 +31,8 @@
     </div>
     <p id="cookies-texto" class="nota__texto">
       Esta web utiliza cookies propias técnicas, necesarias para su funcionamiento, y, con tu consentimiento,
-      cookies de preferencias. Puedes aceptarlas, rechazarlas o configurarlas.{' '}
+      cookies de preferencias{conEstadisticas && ' y de estadísticas (Google Analytics)'}. Puedes aceptarlas,
+      rechazarlas o configurarlas.{' '}
       <a href="/cookies">Política de cookies</a>
     </p>
 
@@ -46,6 +51,17 @@
         </span>
         <button class="interruptor" type="button" role="switch" aria-checked="false" aria-label="Preferencias" data-cat="preferencias"></button>
       </div>
+      {
+        conEstadisticas && (
+          <div class="opcion">
+            <span class="opcion__texto">
+              <span class="opcion__nombre">Estadísticas</span>
+              <span class="opcion__nota">Google Analytics: cuántas visitas hay y qué páginas se ven, sin identificarte.</span>
+            </span>
+            <button class="interruptor" type="button" role="switch" aria-checked="false" aria-label="Estadísticas" data-cat="estadisticas" />
+          </div>
+        )
+      }
     </div>
 
     <div class="nota__botones">
@@ -328,6 +344,7 @@
     private ajustes!: HTMLElement;
     private config!: HTMLButtonElement;
     private pref!: HTMLButtonElement;
+    private est: HTMLButtonElement | null = null;
     private reducir = matchMedia('(prefers-reduced-motion: reduce)');
     private foco: Element | null = null;
 
@@ -336,16 +353,17 @@
       this.ajustes = this.querySelector('[data-ajustes]')!;
       this.config = this.querySelector('[data-accion="configurar"]')!;
       this.pref = this.querySelector('[data-cat="preferencias"]')!;
+      this.est = this.querySelector('[data-cat="estadisticas"]');
+      const marcado = (b: HTMLButtonElement | null) => b?.getAttribute('aria-checked') === 'true';
 
-      this.querySelector('[data-accion="aceptar"]')?.addEventListener('click', () => this.elegir(true));
-      this.querySelector('[data-accion="rechazar"]')?.addEventListener('click', () => this.elegir(false));
+      this.querySelector('[data-accion="aceptar"]')?.addEventListener('click', () => this.elegir(true, !!this.est));
+      this.querySelector('[data-accion="rechazar"]')?.addEventListener('click', () => this.elegir(false, false));
       this.querySelector('[data-accion="guardar"]')?.addEventListener('click', () =>
-        this.elegir(this.pref.getAttribute('aria-checked') === 'true')
+        this.elegir(marcado(this.pref), marcado(this.est))
       );
       this.config.addEventListener('click', () => this.desplegar(this.ajustes.hidden));
-      this.pref.addEventListener('click', () =>
-        this.pref.setAttribute('aria-checked', String(this.pref.getAttribute('aria-checked') !== 'true'))
-      );
+      for (const b of [this.pref, this.est])
+        b?.addEventListener('click', () => b.setAttribute('aria-checked', String(!marcado(b))));
       document.addEventListener(EVENTO_ABRIR, () => this.abrir(true));
 
       const c = leerConsentimiento();
@@ -367,16 +385,21 @@
     private abrir(conAjustes: boolean) {
       this.foco = conAjustes ? document.activeElement : null;
       this.nota.classList.remove('is-saliendo');
-      this.pref.setAttribute('aria-checked', String(leerConsentimiento()?.preferencias === true));
+      const c = leerConsentimiento();
+      this.pref.setAttribute('aria-checked', String(c?.preferencias === true));
+      this.est?.setAttribute('aria-checked', String(c?.estadisticas === true));
       this.desplegar(conAjustes);
       this.hidden = false;
       if (conAjustes) this.querySelector<HTMLElement>('[data-cat="preferencias"]')?.focus();
     }
 
-    private elegir(preferencias: boolean) {
-      guardarConsentimiento({ preferencias });
+    private elegir(preferencias: boolean, estadisticas: boolean) {
+      guardarConsentimiento({ preferencias, estadisticas });
       const anuncio = this.querySelector('[data-anuncio]');
-      if (anuncio) anuncio.textContent = preferencias ? 'Preferencias aceptadas.' : 'Solo cookies necesarias.';
+      if (anuncio) {
+        const si = [preferencias && 'preferencias', estadisticas && 'estadísticas'].filter(Boolean);
+        anuncio.textContent = si.length ? `Aceptadas: ${si.join(' y ')}.` : 'Solo cookies necesarias.';
+      }
       const cerrar = () => {
         this.hidden = true;
         if (this.foco instanceof HTMLElement) this.foco.focus();
