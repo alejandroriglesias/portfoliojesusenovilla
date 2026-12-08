@@ -63,8 +63,8 @@ const jsonLd = Astro.site
     </nav>
     <div class="cab__fila">
       <div class="cab__titulos">
-        <p class="etiqueta">{esGrabado ? 'Técnica de grabado' : 'Técnica'} · {obras.length} {obras.length === 1 ? 'obra' : 'obras'}</p>
-        <h1 id="tecnica-h1" class="cab__h1" style={`--n: ${nombrePlural.length + 1}`} data-ajustar>{nombrePlural}<span class="acento">.</span></h1>
+        <p class="etiqueta">{esGrabado ? 'Técnica de grabado, ' : ''}{obras.length} {obras.length === 1 ? 'obra' : 'obras'}</p>
+        <h1 id="tecnica-h1" class="cab__h1" style={`--n: ${nombrePlural.length}`} data-ajustar>{nombrePlural}</h1>
       </div>
       {t.resumen && !esMarcador(t.resumen) && <p class="cab__resumen">{t.resumen}</p>}
     </div>

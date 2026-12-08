@@ -29,7 +29,7 @@ const insta = usuarioInstagram(a.instagram);
         <h2 id="contacto-titulo" class="c-galeria__h2" data-ajustar>
           ¿Te interesa
           <br />
-          alguna obra<span class="acento">?</span>
+          alguna obra?
         </h2>
         <p class="c-galeria__texto">Escríbeme para consultar disponibilidad, precios o encargos.</p>
         <div class="c-galeria__botones">
@@ -65,7 +65,7 @@ const insta = usuarioInstagram(a.instagram);
         </h2>
         <div class="c-luz__enlaces">
           <a href={mailto}>{a.email}</a>
-          {a.instagram && <a href={a.instagram} rel="me noopener">Instagram · {insta}</a>}
+          {a.instagram && <a href={a.instagram} rel="me noopener">{insta} en Instagram</a>}
         </div>
       </div>
     </section>
@@ -86,7 +86,7 @@ const insta = usuarioInstagram(a.instagram);
         </div>
         <div class="c-taller__enlaces">
           <a href={mailto}>{a.email}</a>
-          {a.instagram && <a href={a.instagram} rel="me noopener">Instagram · {insta}</a>}
+          {a.instagram && <a href={a.instagram} rel="me noopener">{insta} en Instagram</a>}
         </div>
       </div>
     </section>

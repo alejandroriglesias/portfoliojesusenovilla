@@ -1,8 +1,208 @@
+diff --git a/node_modules/@keystatic/core/dist/index-af84bca7.js b/node_modules/@keystatic/core/dist/index-af84bca7.js
+index 4961e40..3215a66 100644
+--- a/node_modules/@keystatic/core/dist/index-af84bca7.js
++++ b/node_modules/@keystatic/core/dist/index-af84bca7.js
+@@ -11797,7 +11797,7 @@ function CodeElement({
+                 })
+               }), /*#__PURE__*/jsx(Tooltip, {
+                 tone: "critical",
+-                children: "Remove"
++                children: "Quitar"
+               })]
+             })]
+           })
+@@ -12395,7 +12395,7 @@ function DefaultToolbarWithoutChrome({
+       })
+     }), /*#__PURE__*/jsx(Tooltip, {
+       tone: "critical",
+-      children: "Remove"
++      children: "Quitar"
+     })]
+   });
+ }
+@@ -13168,7 +13168,7 @@ const LayoutContainer = ({
+               })
+             }), /*#__PURE__*/jsx(Tooltip, {
+               tone: "critical",
+-              children: "Remove"
++              children: "Quitar"
+             })]
+           })]
+         })
+@@ -13518,7 +13518,7 @@ function ImageFieldInput(props) {
+           }
+         }
+       },
+-      children: "Choose file"
++      children: "Elegir/Subir archivo"
+     });
+     $[8] = props;
+     $[9] = t5;
+@@ -13533,7 +13533,7 @@ function ImageFieldInput(props) {
+         props.onChange(null);
+         onBlur();
+       },
+-      children: "Remove"
++      children: "Quitar"
+     });
+     $[10] = value;
+     $[11] = props;
+@@ -13712,7 +13712,7 @@ const ImageElement = ({
+                     src: fileUpIcon
+                   })
+                 }), /*#__PURE__*/jsx(Tooltip, {
+-                  children: "Choose file"
++                  children: "Elegir/Subir archivo"
+                 })]
+               })]
+             }), /*#__PURE__*/jsx(Divider, {
+@@ -13730,7 +13730,7 @@ const ImageElement = ({
+                 })
+               }), /*#__PURE__*/jsx(Tooltip, {
+                 tone: "critical",
+-                children: "Remove"
++                children: "Quitar"
+               })]
+             })]
+           })
+@@ -14444,7 +14444,7 @@ const TableElement = ({
+                   })
+                 }), /*#__PURE__*/jsx(Tooltip, {
+                   tone: "critical",
+-                  children: "Remove"
++                  children: "Quitar"
+                 })]
+               })]
+             })
+@@ -15287,7 +15287,7 @@ const HeadingElement = ({
+                 })
+               }), /*#__PURE__*/jsx(Tooltip, {
+                 tone: "critical",
+-                children: "Remove"
++                children: "Quitar"
+               })]
+             })]
+           })
+@@ -22790,7 +22790,7 @@ function ImagePopover(props) {
+   let t7;
+   if ($[12] === Symbol.for("react.memo_cache_sentinel")) {
+     t7 = /*#__PURE__*/jsx(Tooltip, {
+-      children: "Choose file"
++      children: "Elegir/Subir archivo"
+     });
+     $[12] = t7;
+   } else {
+@@ -22869,7 +22869,7 @@ function ImagePopover(props) {
+   if ($[26] === Symbol.for("react.memo_cache_sentinel")) {
+     t14 = /*#__PURE__*/jsx(Tooltip, {
+       tone: "critical",
+-      children: "Remove"
++      children: "Quitar"
+     });
+     $[26] = t14;
+   } else {
+@@ -23196,7 +23196,7 @@ const popoverComponents = {
+           })
+         }), /*#__PURE__*/jsx(Tooltip, {
+           tone: "critical",
+-          children: "Remove"
++          children: "Quitar"
+         })]
+       })]
+     });
+@@ -23242,7 +23242,7 @@ const popoverComponents = {
+           })
+         }), /*#__PURE__*/jsx(Tooltip, {
+           tone: "critical",
+-          children: "Remove"
++          children: "Quitar"
+         })]
+       })]
+     });
+@@ -23276,7 +23276,7 @@ const popoverComponents = {
+           })
+         }), /*#__PURE__*/jsx(Tooltip, {
+           tone: "critical",
+-          children: "Remove"
++          children: "Quitar"
+         })]
+       })]
+     });
+@@ -23527,7 +23527,7 @@ function InlineComponentPopover(props) {
+   if ($[27] === Symbol.for("react.memo_cache_sentinel")) {
+     t9 = /*#__PURE__*/jsx(Tooltip, {
+       tone: "critical",
+-      children: "Remove"
++      children: "Quitar"
+     });
+     $[27] = t9;
+   } else {
+@@ -23713,7 +23713,7 @@ const CustomMarkPopover = props => {
+   if ($[15] === Symbol.for("react.memo_cache_sentinel")) {
+     t9 = /*#__PURE__*/jsx(Tooltip, {
+       tone: "critical",
+-      children: "Remove"
++      children: "Quitar"
+     });
+     $[15] = t9;
+   } else {
 diff --git a/node_modules/@keystatic/core/dist/keystatic-core-ui.js b/node_modules/@keystatic/core/dist/keystatic-core-ui.js
-index d16d2e0..5c6e664 100644
+index d16d2e0..9c2b870 100644
 --- a/node_modules/@keystatic/core/dist/keystatic-core-ui.js
 +++ b/node_modules/@keystatic/core/dist/keystatic-core-ui.js
-@@ -1030,13 +1030,16 @@ function CollectionTable(props) {
+@@ -640,6 +640,8 @@ function CollectionPage(props) {
+   if ($[4] !== collectionConfig.label || $[5] !== t2 || $[6] !== searchTerm || $[7] !== setSearchTermFromForm) {
+     t3 = /*#__PURE__*/jsx(CollectionPageHeader, {
+       collectionLabel: collectionConfig.label,
++      // [parche jesusenovilla] Texto propio para el botón de crear (p. ej. «Agregar nueva Obra»).
++      botonNuevo: collectionConfig.listado && collectionConfig.listado.botonNuevo,
+       createHref: t2,
+       searchTerm: searchTerm,
+       onSearchTermChange: setSearchTermFromForm
+@@ -897,17 +899,33 @@ function CollectionPageHeader(props) {
+   } else {
+     t17 = $[38];
+   }
+-  let t18;
+-  if ($[39] !== stringFormatter) {
+-    t18 = stringFormatter.format("add");
+-    $[39] = stringFormatter;
+-    $[40] = t18;
+-  } else {
+-    t18 = $[40];
+-  }
++  // [parche jesusenovilla] Con «botonNuevo», el botón lleva ese texto, un «+»
++  // y es más grande, en el bermellón de la web.
++  const botonNuevo = props.botonNuevo;
++  let t18 = botonNuevo || stringFormatter.format("add");
+   let t19;
+   if ($[41] !== createHref || $[42] !== t17 || $[43] !== t18) {
+-    t19 = /*#__PURE__*/jsx(Button, {
++    t19 = botonNuevo ? /*#__PURE__*/jsxs(Fragment, {
++      children: [/*#__PURE__*/jsx("style", {
++        children: [
++          ".boton-nuevo-jsn{height:46px!important;padding-inline:22px!important;gap:8px!important;border-radius:999px!important;background:#C8371A!important;border-color:#C8371A!important;color:#fff!important;box-shadow:0 6px 18px rgba(200,55,26,.32);transition:filter .15s,transform .15s}",
++          ".boton-nuevo-jsn:hover{filter:brightness(1.1)}.boton-nuevo-jsn:active{transform:translateY(1px)}",
++          ".boton-nuevo-jsn span{font-size:16px!important;font-weight:600!important;color:inherit!important}",
++          // En el móvil, botón flotante abajo a la derecha: siempre a mano y sin quitar sitio al buscador.
++          "@media (max-width:739px){.boton-nuevo-jsn{position:fixed!important;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;height:52px!important;box-shadow:0 8px 24px rgba(200,55,26,.4)}}"
++        ].join("")
++      }), /*#__PURE__*/jsxs(Button, {
++        marginStart: "auto",
++        prominence: "high",
++        href: createHref,
++        UNSAFE_className: "boton-nuevo-jsn",
++        children: [/*#__PURE__*/jsx(Icon, {
++          src: plusIcon
++        }), /*#__PURE__*/jsx(Text, {
++          children: t18
++        })]
++      })]
++    }) : /*#__PURE__*/jsx(Button, {
+       marginStart: "auto",
+       prominence: "high",
+       href: createHref,
+@@ -1030,13 +1048,16 @@ function CollectionTable(props) {
    const currentBranch = useCurrentBranch();
    let isLocalMode = isLocalConfig(props.config);
    let router = useRouter();
@@ -21,7 +221,7 @@ index d16d2e0..5c6e664 100644
    const entriesWithStatus = useMemo(() => {
      const defaultEntries = new Map(getEntriesInCollectionWithTreeKey(props.config, props.collection, props.trees.default.tree).map(x => [x.slug, x.key]));
      return getEntriesInCollectionWithTreeKey(props.config, props.collection, props.trees.current.tree).map(entry => {
-@@ -1105,8 +1108,13 @@ function CollectionTable(props) {
+@@ -1105,8 +1126,13 @@ function CollectionTable(props) {
      });
    }, [entriesWithStatus, mainFiles]);
    const filteredItems = useMemo(() => {
@@ -37,7 +237,7 @@ index d16d2e0..5c6e664 100644
    const sortedItems = useMemo(() => {
      return [...filteredItems].sort((a, b) => {
        const readCol = (row, other) => {
-@@ -1118,10 +1126,12 @@ function CollectionTable(props) {
+@@ -1118,10 +1144,12 @@ function CollectionTable(props) {
          if (sortDescriptor.column === STATUS) {
            return row.status;
          }
@@ -52,7 +252,7 @@ index d16d2e0..5c6e664 100644
      });
    }, [collection, filteredItems, mainFiles, sortDescriptor.column, sortDescriptor.direction]);
    const columns = useMemo(() => {
-@@ -1132,16 +1142,19 @@ function CollectionTable(props) {
+@@ -1132,16 +1160,19 @@ function CollectionTable(props) {
          key: STATUS,
          minWidth: 32,
          width: 32
@@ -75,7 +275,7 @@ index d16d2e0..5c6e664 100644
      }
      return hideStatusColumn ? [{
        name: 'Name',
-@@ -1156,7 +1169,31 @@ function CollectionTable(props) {
+@@ -1156,7 +1187,31 @@ function CollectionTable(props) {
        key: SLUG
      }];
    }, [collection, hideStatusColumn]);
@@ -108,7 +308,7 @@ index d16d2e0..5c6e664 100644
      "aria-labelledby": "page-title",
      selectionMode: "none",
      onSortChange: setSortDescriptor,
-@@ -1235,7 +1272,7 @@ function CollectionTable(props) {
+@@ -1235,7 +1290,7 @@ function CollectionTable(props) {
          }, SLUG + item_0.name);
          if ((_collection$columns3 = collection.columns) !== null && _collection$columns3 !== void 0 && _collection$columns3.length) {
            return /*#__PURE__*/jsx(Row, {
@@ -117,7 +317,7 @@ index d16d2e0..5c6e664 100644
                var _item_0$data;
                let val;
                val = (_item_0$data = item_0.data) === null || _item_0$data === void 0 ? void 0 : _item_0$data[column_0];
-@@ -1251,7 +1288,7 @@ function CollectionTable(props) {
+@@ -1251,7 +1306,7 @@ function CollectionTable(props) {
                    children: val
                  })
                }, column_0 + item_0.name);
@@ -126,7 +326,7 @@ index d16d2e0..5c6e664 100644
            }, 'key:' + item_0.name);
          }
          return hideStatusColumn ? /*#__PURE__*/jsx(Row, {
-@@ -1262,6 +1299,7 @@ function CollectionTable(props) {
+@@ -1262,6 +1317,7 @@ function CollectionTable(props) {
        }
      })]
    });
@@ -134,3 +334,34 @@ index d16d2e0..5c6e664 100644
  }
  function getItemPath(basePath, collection, key) {
    return `${basePath}/collection/${encodeURIComponent(collection)}/item/${encodeURIComponent(key)}`;
+diff --git a/node_modules/@keystatic/core/dist/keystatic-core.js b/node_modules/@keystatic/core/dist/keystatic-core.js
+index 6dc24ab..6f76636 100644
+--- a/node_modules/@keystatic/core/dist/keystatic-core.js
++++ b/node_modules/@keystatic/core/dist/keystatic-core.js
+@@ -1793,7 +1793,7 @@ function FileFieldInput(props) {
+           });
+         }
+       },
+-      children: "Choose file"
++      children: "Elegir/Subir archivo"
+     });
+     $[8] = props;
+     $[9] = t5;
+@@ -1809,7 +1809,7 @@ function FileFieldInput(props) {
+           props.onChange(null);
+           onBlur();
+         },
+-        children: "Remove"
++        children: "Quitar"
+       }), objectUrl && /*#__PURE__*/jsx(Button, {
+         href: objectUrl,
+         download: value.filename,
+@@ -2234,7 +2234,7 @@ function MultiRelationshipListView(props) {
+         children: [/*#__PURE__*/jsx(Icon, {
+           src: trash2Icon
+         }), /*#__PURE__*/jsx(Text, {
+-          children: "Remove"
++          children: "Quitar"
+         })]
+       }, "delete")
+     })]

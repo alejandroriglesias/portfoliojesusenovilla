@@ -28,7 +28,7 @@ const ZOOM = 2.2;
     <img src={src} alt={`Detalle: ${alt}`} loading="lazy" decoding="async" draggable="false" data-lupa />
   </div>
   <figcaption class="detalle__pie">
-    <span class="punto" aria-hidden="true"></span>Detalle · ×{String(ZOOM).replace('.', ',')}
+    Detalle ×{String(ZOOM).replace('.', ',')}
   </figcaption>
   <div class="detalle__mapa" aria-hidden="true">
     <img src={mini} alt="" loading="lazy" decoding="async" draggable="false" data-mini />
@@ -89,9 +89,8 @@ const ZOOM = 2.2;
     border-radius: var(--radius-pill);
     background: rgba(250, 248, 242, 0.92);
     backdrop-filter: blur(6px);
-    font: 600 11px/1 var(--font-body);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font: 600 12.5px/1 var(--font-body);
+    letter-spacing: 0.01em;
     color: var(--ink);
     white-space: nowrap;
   }

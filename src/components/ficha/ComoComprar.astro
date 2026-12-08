@@ -29,12 +29,11 @@ const { titulo, hrefConsulta, email, envio, taller } = Astro.props;
     <div class="nota">
       <h2 id="comprar-titulo" class="nota__titulo">Cómo comprar esta obra</h2>
       <p class="nota__texto">
-        No tengo tienda online: mis obras las vendo yo, directamente. Escríbeme, te respondo en persona y lo dejamos
-        todo claro antes de que pagues nada.
+        Vendo mis obras directamente, sin tienda online. Escríbeme y lo hablamos todo antes de que pagues nada.
       </p>
       <div class="nota__acciones">
         <a class="nota__boton" href={hrefConsulta}>
-          Escribirme sobre esta obra <span class="flecha" aria-hidden="true">→</span>
+          Escribirme sobre esta obra
         </a>
         {
           email && (
@@ -91,7 +90,7 @@ const { titulo, hrefConsulta, email, envio, taller } = Astro.props;
           </dd>
         </div>
       </dl>
-      <a class="dudas__enlace" href="/condiciones-de-venta">Condiciones de venta completas <span aria-hidden="true">→</span></a>
+      <a class="dudas__enlace" href="/condiciones-de-venta">Condiciones de venta completas</a>
     </div>
   </div>
 </section>

@@ -29,7 +29,7 @@ const vuelta = new URL('/contacto?enviado=1#formulario', Astro.site ?? Astro.url
     <div class="form__cabeza">
       <h2 id="form-h2" class="form__titulo">Escríbeme</h2>
       <p class="form__intro">
-        Cuéntame qué obra te interesa o qué tienes en mente. Te respondo yo, en persona.
+        Cuéntame qué obra te interesa o qué tienes en mente. Los mensajes los leo y los contesto yo.
       </p>
       <p class="form__alt">
         ¿Prefieres el correo? <a href={`mailto:${email}`}>{email}</a>
@@ -89,7 +89,7 @@ const vuelta = new URL('/contacto?enviado=1#formulario', Astro.site ?? Astro.url
 
       <div class="form__pie campo--ancho">
         <button class="form__boton" type="submit" data-enviar>
-          Enviar mensaje <span class="flecha" aria-hidden="true">→</span>
+          Enviar mensaje
         </button>
         <p class="form__estado" role="status" aria-live="polite" data-estado></p>
       </div>

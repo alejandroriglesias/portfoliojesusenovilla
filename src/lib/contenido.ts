@@ -30,6 +30,19 @@ function apuntarNombres(o: Obra) {
   o.data.proceso.forEach((p, i) => apuntarNombre(p.imagen, `${o.id}-proceso-${i + 1}-jesus-senovilla`));
 }
 
+// ---------- Multimedia ----------
+export type Foto = CollectionEntry<'multimedia'>;
+
+/** Fotos de la biblioteca (panel → Multimedia) asignadas a la obra y marcadas para su ficha. */
+export async function getMultimediaDeObra(obra: Obra) {
+  const fotos = (await getCollection('multimedia', (f) => f.data.obra === obra.id && f.data.enFicha)).sort(
+    (a, b) => a.data.orden - b.data.orden || a.data.titulo.localeCompare(b.data.titulo, 'es')
+  );
+  if (import.meta.env.PROD)
+    fotos.forEach((f) => apuntarNombre(f.data.imagen, `${obra.id}-${f.data.tipo === 'otra' ? 'foto' : f.data.tipo}-${f.id}-jesus-senovilla`));
+  return fotos;
+}
+
 // ---------- Series ----------
 export type Serie = CollectionEntry<'series'>;
 
@@ -73,14 +86,18 @@ export async function getTecnicas(grupo?: 'principal' | 'grabado') {
   return ts.sort((a, b) => a.data.orden - b.data.orden);
 }
 
-/** Etiqueta legible: «Grabado · Manera negra», «Óleo»… */
+/**
+ * Técnica como en una cartela de museo: «Óleo», «Acuarela» y, en el grabado,
+ * la técnica concreta («Manera negra», «Aguafuerte y aguatinta»…).
+ */
 export async function etiquetaTecnica(obra: Obra) {
   const t = obra.data.tecnica;
+  if (t.discriminant === 'grabado') {
+    const sub = await getEntry('tecnicas', t.value.subtecnica);
+    return sub?.data.nombre ?? t.value.subtecnica;
+  }
   const principal = await getEntry('tecnicas', t.discriminant);
-  const nombre = principal?.data.nombre ?? t.discriminant;
-  if (t.discriminant !== 'grabado') return nombre;
-  const sub = await getEntry('tecnicas', t.value.subtecnica);
-  return `${nombre} · ${sub?.data.nombre ?? t.value.subtecnica}`;
+  return principal?.data.nombre ?? t.discriminant;
 }
 
 

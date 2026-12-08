@@ -42,19 +42,16 @@ const pestanas = [
     <header class="cabeza">
       <div class="cabeza__in">
         <p class="cabeza__eti">
-          <span class="punto" aria-hidden="true"></span>
           <span data-total>{obras.length}</span>&nbsp;{obras.length === 1 ? 'obra' : 'obras'}
         </p>
         <h1 class="cabeza__titulo">
           <span class="sr-only">Obra</span>
           <span class="cabeza__letras" aria-hidden="true">
             {[...'Obra'].map((l, i) => <span class="letra" style={`animation-delay: ${120 + i * 70}ms`}>{l}</span>)}
-            <span class="letra acento" style="animation-delay: 420ms">.</span>
           </span>
         </h1>
         <p class="cabeza__intro">
-          {grupos.map((g, i) => (i === 0 ? g.tecnica.data.nombre : g.tecnica.data.nombre.toLowerCase())).join(', ').replace(/, ([^,]*)$/, ' y $1')}. Cada obra, entera y en su pared:
-          elige una para verla de cerca.
+          {grupos.map((g, i) => (i === 0 ? g.tecnica.data.nombre : g.tecnica.data.nombre.toLowerCase())).join(', ').replace(/, ([^,]*)$/, ' y $1')}, cada obra entera y sin recortar. Pulsa una para verla de cerca.
         </p>
         {
           series.length > 0 && (
@@ -156,9 +153,8 @@ const pestanas = [
     color: var(--ink);
   }
   .series__todas {
-    font: 600 12px/1 var(--font-body);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font: 600 12.5px/1 var(--font-body);
+    letter-spacing: 0.01em;
     color: var(--ink) !important;
   }
   .cabeza__eti {
@@ -167,9 +163,8 @@ const pestanas = [
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font: 600 12px/1 var(--font-body);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font: 600 12.5px/1 var(--font-body);
+    letter-spacing: 0.01em;
     color: var(--muted);
   }
   .punto {
@@ -268,8 +263,7 @@ const pestanas = [
     background: none;
     color: var(--muted);
     font: 600 13px/1 var(--font-body);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: 0.01em;
     white-space: nowrap;
     cursor: pointer;
     transition: color 0.3s ease;

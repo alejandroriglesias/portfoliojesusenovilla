@@ -15,11 +15,7 @@ const { tecnica, numero = '(03)', enlace = true } = Astro.props;
 const tieneTexto = !!tecnica.body?.trim() && !esMarcador(tecnica.body.trim());
 const { Content } = await render(tecnica);
 
-// Titular con la última palabra en color de acento.
-const titular = tecnica.data.titular ?? `${tecnica.data.nombre}.`;
-const palabras = titular.trim().split(/\s+/);
-const ultima = palabras.pop();
-const resto = palabras.join(' ');
+const titular = (tecnica.data.titular ?? tecnica.data.nombre).trim();
 const letrasMax = Math.max(...titular.split(/\s+/).map((p) => p.length));
 ---
 
@@ -29,20 +25,19 @@ const letrasMax = Math.max(...titular.split(/\s+/).map((p) => p.length));
       <div class="tecnica__in">
         <div class="tecnica__col">
         <p id="tecnica-titulo" class="tecnica__titular" style={`--n: ${letrasMax}`} data-ajustar>
-          {resto && `${resto} `}
-          <span class="acento">{ultima}</span>
+          {titular}
         </p>
         </div>
         <div class="tecnica__texto">
           <h2 class="etiqueta tecnica__etiqueta">
-            {numero && `${numero} `}La técnica · {tecnica.data.nombre}
+            {numero && `${numero} `}Sobre la técnica
           </h2>
           <div class="tecnica__cuerpo">
             <Content />
           </div>
           {enlace && (
             <a class="tecnica__enlace" href={`/tecnicas/${tecnica.id}`}>
-              Ver más obras en {tecnica.data.nombre.toLowerCase()} <span aria-hidden="true">→</span>
+              Ver más obras en {tecnica.data.nombre.toLowerCase()}
             </a>
           )}
         </div>

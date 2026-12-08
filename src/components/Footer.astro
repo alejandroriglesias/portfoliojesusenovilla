@@ -7,9 +7,10 @@ import { rutaLimpia } from '../lib/rutas';
 const legales = (await getCollection('legal')).sort((a, b) => a.data.orden - b.data.orden);
 const anio = new Date().getFullYear();
 // Franja «¿Te interesa alguna obra?»: en todas las páginas salvo Contacto (es el
-// destino) y las fichas de obra (ya tienen «Me interesa esta obra» y «Cómo comprar»).
+// destino), Sobre mí (acaba con su propio bloque de contacto) y las fichas de obra
+// (ya tienen «Me interesa esta obra» y «Cómo comprar»).
 const ruta = rutaLimpia(Astro.url.pathname);
-const conCta = ruta !== '/contacto' && !ruta.startsWith('/obra/');
+const conCta = ruta !== '/contacto' && ruta !== '/sobre-mi' && !ruta.startsWith('/obra/');
 ---
 
 {
@@ -18,13 +19,13 @@ const conCta = ruta !== '/contacto' && !ruta.startsWith('/obra/');
       <div class="cta__in">
         <div class="cta__texto">
           <h2 id="cta-titulo" class="cta__titulo">
-            ¿Te interesa alguna obra<span class="cta__acento">?</span>
+            ¿Te interesa alguna obra?
           </h2>
-          <p class="cta__p">Escríbeme y te cuento si está disponible, su precio y cómo llega a tu casa. Sin compromiso.</p>
+          <p class="cta__p">Escríbeme y te digo si sigue disponible, cuánto cuesta y cómo te la hago llegar.</p>
         </div>
         <div class="cta__botones">
           <a class="cta__boton cta__boton--lleno" href="/contacto#formulario">
-            Escríbeme <span aria-hidden="true">→</span>
+            Escríbeme
           </a>
           <a class="cta__boton" href="/preguntas-frecuentes">Cómo se compra</a>
         </div>
@@ -54,7 +55,7 @@ const conCta = ruta !== '/contacto' && !ruta.startsWith('/obra/');
             Configurar cookies
           </button>
         </nav>
-        <p class="pie__pago">Pago por transferencia o Bizum · Sin cookies de seguimiento</p>
+        <p class="pie__pago">Pago por transferencia o Bizum</p>
       </div>
     )
   }
@@ -88,9 +89,6 @@ const conCta = ruta !== '/contacto' && !ruta.startsWith('/obra/');
     line-height: 1;
     letter-spacing: -0.012em;
     color: var(--ink);
-  }
-  .cta__acento {
-    color: var(--accent);
   }
   .cta__p {
     margin: 0;
@@ -194,10 +192,9 @@ const conCta = ruta !== '/contacto' && !ruta.startsWith('/obra/');
     display: inline-flex;
     align-items: center;
     min-height: 36px;
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: 0.01em;
     color: var(--footer-text);
     text-decoration: none;
     background: linear-gradient(currentColor, currentColor) no-repeat right 70% / 0 1px;

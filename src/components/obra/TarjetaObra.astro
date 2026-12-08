@@ -31,9 +31,9 @@ const color = (await paletaDe(obra))[0];
   <div class="tarjeta__pie">
     <div class="tarjeta__textos">
       <span class="tarjeta__titulo">{d.titulo}</span>
-      <span class="tarjeta__meta">{etiqueta}{d.anio && ` · ${d.anio}`}</span>
+      <span class="tarjeta__meta">{etiqueta}{d.anio && `, ${d.anio}`}</span>
     </div>
-    <span class="tarjeta__mas" aria-hidden="true">Ver obra →</span>
+    <span class="tarjeta__mas" aria-hidden="true">Ver obra</span>
   </div>
 </a>
 
@@ -71,10 +71,9 @@ const color = (await paletaDe(obra))[0];
     border-radius: 999px;
     background: var(--accent-fondo);
     color: #fff;
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    letter-spacing: 0.01em;
   }
   .tarjeta__pie {
     display: flex;

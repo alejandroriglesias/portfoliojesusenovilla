@@ -106,8 +106,7 @@ html.cambiando-tema::view-transition-new(root) {
 .etiqueta {
   margin: 0;
   font-size: var(--fs-label);
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   font-weight: 600;
   color: var(--muted);
 }

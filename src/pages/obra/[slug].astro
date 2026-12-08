@@ -16,7 +16,7 @@ import TiraProceso from '../../components/ficha/TiraProceso.astro';
 import ComoComprar from '../../components/ficha/ComoComprar.astro';
 import AnteriorSiguiente from '../../components/ficha/AnteriorSiguiente.astro';
 import TiraObras from '../../components/obra/TiraObras.astro';
-import { getObras, getRelacionadas, getSerieDe, slugTecnica, esMarcador, type Obra } from '../../lib/contenido';
+import { getObras, getMultimediaDeObra, getRelacionadas, getSerieDe, slugTecnica, esMarcador, type Obra } from '../../lib/contenido';
 import { datosTecnicos, descripcionSeo, ladoEnPared, tituloSeo } from '../../lib/obra-datos';
 import { paletaDe } from '../../lib/portada';
 import { getAjustes } from '../../lib/ajustes';
@@ -68,6 +68,14 @@ const altBase =
     .join(', ');
 
 const TIPOS_VISTA = { detalle: 'Detalle', ambiente: 'En la pared', reverso: 'Reverso', otra: 'Vista' } as const;
+// Fotos de la biblioteca Multimedia asignadas a esta obra: las de proceso van a
+// «Cómo se hizo»; las demás, a la galería, después de las vistas de la propia obra.
+const fotos = await getMultimediaDeObra(obra);
+const fotosGaleria = fotos.filter((f) => f.data.tipo !== 'proceso');
+const proceso = [
+  ...d.proceso,
+  ...fotos.filter((f) => f.data.tipo === 'proceso').map((f) => ({ imagen: f.data.imagen, titulo: f.data.pie, texto: undefined })),
+];
 const vistas = [
   { imagen: d.imagen, etiqueta: esGrabado ? 'Estampa completa' : 'Obra completa' },
   ...(d.imagenPlancha ? [{ imagen: d.imagenPlancha, etiqueta: 'Plancha' }] : []),
@@ -75,6 +83,11 @@ const vistas = [
     imagen: v.imagen,
     etiqueta: v.etiqueta ?? (v.tipo === 'otra' ? `Vista ${i + 2}` : TIPOS_VISTA[v.tipo]),
     alt: v.alt,
+  })),
+  ...fotosGaleria.map((f, i) => ({
+    imagen: f.data.imagen,
+    etiqueta: f.data.pie ?? (f.data.tipo === 'otra' ? `Vista ${d.vistas.length + i + 2}` : TIPOS_VISTA[f.data.tipo as keyof typeof TIPOS_VISTA]),
+    alt: f.data.alt ?? `${f.data.titulo} (${d.titulo})`,
   })),
 ];
 
@@ -187,9 +200,6 @@ const jsonLd = Astro.site
               <li><span aria-current="page">{d.titulo}</span></li>
             </ol>
           </nav>
-          <p class="panel__pos">
-            <span class="sr-only">Obra </span>{n2(indice)}<span class="panel__total"><span class="sr-only"> de</span> / {String(total).padStart(2, '0')}</span>
-          </p>
         </div>
 
         <h1 id="titulo-obra" class="panel__titulo">
@@ -269,7 +279,6 @@ const jsonLd = Astro.site
           <a class="cartela__consulta" href={hrefConsulta} id="consultar">
             <span class="punto punto--acento" aria-hidden="true"></span>
             {textoConsulta}
-            <span class="flecha" aria-hidden="true">→</span>
           </a>
         </div>
 
@@ -277,11 +286,11 @@ const jsonLd = Astro.site
           {
             tieneTecnica && TextoTecnica && (
               <details class="desplegable">
-                <summary>Sobre la técnica · {nombreConcreto}</summary>
+                <summary>Sobre la técnica</summary>
                 <div class="desplegable__cuerpo">
                   <TextoTecnica />
                   <a class="desplegable__enlace" href={`/tecnicas/${tecnicaConcreta!.id}`}>
-                    Más obras en {nombreConcreto.toLowerCase()} →
+                    Más obras en {nombreConcreto.toLowerCase()}
                   </a>
                 </div>
               </details>
@@ -300,14 +309,14 @@ const jsonLd = Astro.site
                   <p>Si compras como particular, tienes 14 días desde que la recibes para devolverla.</p>
                   <p class="desplegable__enlaces">
                     <a class="desplegable__enlace" href="#comprar">Cómo comprar ↓</a>
-                    <a class="desplegable__enlace" href="/condiciones-de-venta">Condiciones de venta →</a>
+                    <a class="desplegable__enlace" href="/condiciones-de-venta">Condiciones de venta</a>
                   </p>
                 </div>
               </details>
             )
           }
           {
-            d.proceso.length > 0 && (
+            proceso.length > 0 && (
               <a class="desplegable desplegable--enlace" href="#proceso">
                 Cómo se hizo <span aria-hidden="true">↓</span>
               </a>
@@ -329,7 +338,7 @@ const jsonLd = Astro.site
 
   {seVende && <ComoComprar titulo={d.titulo} hrefConsulta={hrefConsulta} email={emailValido ? ajustes.email : undefined} envio={envio} taller={ajustes.taller && !esMarcador(ajustes.taller) ? ajustes.taller : undefined} />}
 
-  <TiraProceso pasos={d.proceso} titulo={d.titulo} numero="" />
+  <TiraProceso pasos={proceso} titulo={d.titulo} numero="" />
 
   {
     relacionadas.length > 0 && (
@@ -337,7 +346,7 @@ const jsonLd = Astro.site
         <div class="relacionadas__cabeza">
           <h2 id="relacionadas-titulo" class="relacionadas__titulo">Obras relacionadas</h2>
           <a class="relacionadas__todas" href={serie ? `/serie/${serie.id}` : `/tecnicas/${slugTecnica(obra)}`}>
-            {serie ? `Toda la serie «${serie.data.titulo}»` : `Más en ${nombreConcreto.toLowerCase()}`} →
+            {serie ? `Toda la serie «${serie.data.titulo}»` : `Más en ${nombreConcreto.toLowerCase()}`}
           </a>
         </div>
         <TiraObras obras={relacionadas} etiqueta="Obras relacionadas" />
@@ -393,12 +402,10 @@ const jsonLd = Astro.site
     justify-content: space-between;
     gap: 16px;
   }
-  .miga,
-  .panel__pos {
+  .miga {
     margin: 0;
-    font-size: 12px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: 12.5px;
+    letter-spacing: 0.01em;
     font-weight: 600;
     color: var(--muted);
   }
@@ -438,14 +445,6 @@ const jsonLd = Astro.site
   .desplegable__cuerpo :global(a:hover) {
     background-position: left bottom;
     background-size: 100% 1px;
-  }
-  .panel__pos {
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .panel__total {
-    color: var(--muted);
   }
 
   /* Título: se adapta al ancho del panel (cqi) */
@@ -537,9 +536,8 @@ const jsonLd = Astro.site
   .cartela__mini,
   .cartela__datos dt {
     margin: 0;
-    font: 600 11px/1.2 var(--font-body);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font: 600 12.5px/1.2 var(--font-body);
+    letter-spacing: 0.01em;
     color: var(--muted);
   }
   .cartela__etiqueta {
@@ -653,9 +651,8 @@ const jsonLd = Astro.site
     justify-content: space-between;
     gap: 16px;
     min-height: 52px;
-    font: 600 12px/1.3 var(--font-body);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font: 600 12.5px/1.3 var(--font-body);
+    letter-spacing: 0.01em;
     color: var(--ink);
     text-decoration: none;
     cursor: pointer;
@@ -700,8 +697,7 @@ const jsonLd = Astro.site
   .panel__serie {
     margin: -14px 0 0;
     font-size: 13px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: 0.01em;
     font-weight: 600;
     color: var(--muted);
     animation: aparecer 0.8s ease 0.4s both;

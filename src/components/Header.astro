@@ -85,18 +85,18 @@ const pie = (o?: (typeof obras)[number]) => (o ? o.data.titulo : undefined);
 
 const enlacesMenu = await Promise.all(
   [
-    { href: '/obra', texto: 'Obra', meta: `${obras.length} obras · óleo, acuarela y grabado`, im: destacada?.data.imagen, pie: pie(destacada) },
+    { href: '/obra', texto: 'Obra', meta: `${obras.length} obras en óleo, acuarela y grabado`, im: destacada?.data.imagen, pie: pie(destacada) },
     {
       href: '/series',
       texto: 'Series',
-      meta: `${seriesBuscador.length} series: lugares y temas`,
+      meta: `${seriesBuscador.length} series, por lugares y temas`,
       im: portadaSeries?.data.imagen,
       pie: pie(portadaSeries),
     },
     {
       href: '/tecnicas',
       texto: 'Técnicas',
-      meta: principales.map((t) => t.data.nombre).join(' · '),
+      meta: principales.map((t, i) => (i ? t.data.nombre.toLowerCase() : t.data.nombre)).join(', ').replace(/, ([^,]*)$/, ' y $1'),
       im: grabado?.data.imagenPlancha ?? grabado?.data.imagen,
       pie: pie(grabado),
     },
@@ -119,9 +119,9 @@ const legales = (await getCollection('legal')).sort((a, b) => a.data.orden - b.d
 // ---- Páginas y atajos del buscador (las obras y técnicas llegan de /buscar.json) ----
 const paginas = [
   { t: 'Toda la obra', u: '/obra', m: 'Óleo, acuarela y grabado', d: 'obra catalogo galeria cuadros pinturas grabados' },
-  { t: 'Técnicas', u: '/tecnicas', m: 'Óleo · Acuarela · Grabado', d: 'tecnicas como pinta proceso materiales' },
+  { t: 'Técnicas', u: '/tecnicas', m: 'Óleo, acuarela y grabado', d: 'tecnicas como pinta proceso materiales' },
   { t: 'Series', u: '/series', m: `${seriesBuscador.length} series de obras`, d: 'series colecciones temas lugares' },
-  ...seriesBuscador.map(({ s, n }) => ({ t: s.data.titulo, u: `/serie/${s.id}`, m: `Serie · ${n} ${n === 1 ? 'obra' : 'obras'}`, d: `serie ${s.data.entradilla ?? ''}` })),
+  ...seriesBuscador.map(({ s, n }) => ({ t: s.data.titulo, u: `/serie/${s.id}`, m: `Serie de ${n} ${n === 1 ? 'obra' : 'obras'}`, d: `serie ${s.data.entradilla ?? ''}` })),
   { t: 'Sobre mí', u: '/sobre-mi', m: 'Pintor y grabador', d: 'biografia artista quien jesus senovilla' },
   { t: 'Contacto', u: '/contacto', m: 'Consultas, precios y encargos', d: 'correo email escribir comprar precio encargo' },
   { t: 'Preguntas frecuentes', u: '/preguntas-frecuentes', m: 'Comprar, pagar, envíos y devoluciones', d: 'preguntas dudas comprar pago bizum transferencia envio devolucion taller visita encargos faq' },
@@ -207,9 +207,6 @@ const atajos = [
           enlacesMenu.map((e, i) => (
             <li class="menu__item" style={`--i: ${i}`}>
               <a class="menu__enlace" href={e.href} data-vista={i} aria-current={activo(e.href) ? 'page' : undefined}>
-                <span class="menu__num" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
                 <span class="menu__texto">
                   <span class="menu__nombre">{e.texto}</span>
                   <span class="menu__meta">{e.meta}</span>
@@ -255,7 +252,7 @@ const atajos = [
       <section class="menu__series menu__item" style={`--i: ${enlacesMenu.length}`} aria-labelledby="menu-series-titulo">
         <div class="menu__series-cabeza">
           <h2 id="menu-series-titulo" class="menu__eti">Series</h2>
-          <a class="menu__ver" href="/series">Ver todas →</a>
+          <a class="menu__ver" href="/series">Ver todas</a>
         </div>
         <ul class="menu__tira" role="list">
           {seriesMenu.map((s) => (
@@ -968,21 +965,13 @@ const atajos = [
   .menu__enlace {
     position: relative;
     display: grid;
-    grid-template-columns: 30px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 14px;
     padding: 14px 0;
     border-bottom: 1px solid var(--sala-linea);
     color: inherit;
     text-decoration: none;
-  }
-  .menu__num {
-    align-self: start;
-    padding-top: 10px;
-    font: 600 11px/1 var(--font-body);
-    letter-spacing: 0.12em;
-    color: var(--accent-on-dark);
-    font-variant-numeric: tabular-nums;
   }
   .menu__texto {
     display: flex;
@@ -1001,10 +990,6 @@ const atajos = [
   }
   .menu__enlace[aria-current='page'] .menu__nombre {
     font-style: italic;
-  }
-  .menu__enlace[aria-current='page'] .menu__nombre::after {
-    content: '.';
-    color: var(--accent-on-dark);
   }
   .menu__meta {
     overflow: hidden;
@@ -1067,9 +1052,8 @@ const atajos = [
   }
   .menu__eti {
     margin: 0;
-    font: 600 11px/1 var(--font-body);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font: 600 12.5px/1 var(--font-body);
+    letter-spacing: 0.01em;
     color: var(--sala-tenue);
   }
   .menu__ver {
@@ -1227,9 +1211,8 @@ const atajos = [
   }
   .menu__legal a {
     padding: 6px 0;
-    font: 600 11px/1.4 var(--font-body);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 600 12.5px/1.4 var(--font-body);
+    letter-spacing: 0.01em;
     color: var(--sala-tenue);
     text-decoration: none;
   }
@@ -1257,7 +1240,7 @@ const atajos = [
       width: 100%;
     }
     .menu__enlace {
-      grid-template-columns: 38px minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       padding: clamp(10px, 1.6vh, 18px) 0;
     }
     .menu__nombre {
@@ -1307,7 +1290,6 @@ const atajos = [
         color 0.3s ease,
         background-size 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
-    .menu__num,
     .menu__meta {
       transition:
         color 0.3s ease,
@@ -1336,11 +1318,6 @@ const atajos = [
     .menu__enlace:hover .menu__nombre,
     .menu__enlace:focus-visible .menu__nombre {
       background-size: 100% 2px;
-    }
-    .menu__enlace:hover .menu__num,
-    .menu__enlace:focus-visible .menu__num {
-      color: var(--sala-texto);
-      transform: translateX(6px);
     }
     .menu__enlace:hover .menu__meta,
     .menu__enlace:focus-visible .menu__meta {
@@ -1424,9 +1401,8 @@ const atajos = [
         0 30px 60px -20px rgba(0, 0, 0, 0.75);
     }
     .menu__cuadro figcaption {
-      font: 600 11px/1.3 var(--font-body);
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+      font: 600 12.5px/1.3 var(--font-body);
+      letter-spacing: 0.01em;
       color: var(--sala-tenue);
     }
     .menu__cuadro.is-visible {
@@ -1498,7 +1474,6 @@ const atajos = [
   }
   @media (prefers-reduced-motion: reduce) {
     .menu__nombre,
-    .menu__num,
     .menu__meta,
     .menu__ir,
     .menu__accion,
@@ -1596,9 +1571,8 @@ const atajos = [
   .buscador__resultados :global(.buscador__grupo) {
     margin: 0;
     padding: 14px 12px 6px;
-    font: 600 11px/1 var(--font-body);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font: 600 12.5px/1 var(--font-body);
+    letter-spacing: 0.01em;
     color: var(--muted);
   }
   .buscador__resultados :global(.buscador__op) {
@@ -2202,7 +2176,7 @@ const atajos = [
       const gObras = filtrar(obras, 40);
       const gTec = filtrar(tecnicas, 8);
       const gPag = filtrar([...datosFijos.paginas, ...datosFijos.atajos], 6);
-      if (gObras.length) grupos.push({ titulo: `Obras · ${gObras.length}`, items: gObras });
+      if (gObras.length) grupos.push({ titulo: `Obras (${gObras.length})`, items: gObras });
       if (gTec.length) grupos.push({ titulo: 'Técnicas', items: gTec });
       if (gPag.length) grupos.push({ titulo: 'Páginas y atajos', items: gPag });
     }

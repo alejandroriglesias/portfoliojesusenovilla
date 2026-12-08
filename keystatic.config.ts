@@ -84,6 +84,8 @@ interface FiltroListado {
   opciones: { label: string; value: string }[] | ((datos: any[]) => { label: string; value: string }[]);
 }
 interface Listado {
+  /** [parche] Texto del botón para crear una entrada nueva (más grande y en bermellón). */
+  botonNuevo?: string;
   orden?: { column: string; direction: 'ascending' | 'descending' };
   slugAlFinal?: boolean;
   etiquetaFiltros?: string;
@@ -92,6 +94,7 @@ interface Listado {
 const conListado = <T extends object>(coleccion: T, listado: Listado) => Object.assign(coleccion, { listado });
 
 const LISTADO_OBRAS: Listado = {
+  botonNuevo: 'Agregar nueva Obra',
   orden: { column: 'anio', direction: 'ascending' },
   slugAlFinal: true,
   etiquetaFiltros: 'Filtrar por',
@@ -133,7 +136,7 @@ export default config({
   ui: {
     brand: { name: 'Jesús Senovilla' },
     navigation: {
-      Contenido: ['obras', 'series', 'tecnicas'],
+      Contenido: ['obras', 'multimedia', 'series', 'tecnicas'],
       Páginas: ['sobreMi', 'preguntas', 'legal'],
       Configuración: ['ajustes', 'redirecciones'],
     },
@@ -424,6 +427,75 @@ export default config({
         }),
       },
     }), LISTADO_OBRAS),
+
+    // ======================= MULTIMEDIA =======================
+    // Biblioteca de fotos, como «Medios» de WordPress: detalles, fotos en la
+    // pared, del proceso… Si una foto se asigna a una obra, sale en su ficha.
+    multimedia: conListado(collection({
+      label: 'Multimedia',
+      slugField: 'titulo',
+      path: 'src/content/multimedia/*',
+      columns: ['obra', 'tipo', 'enFicha'],
+      schema: {
+        titulo: fields.slug({
+          name: {
+            label: 'Título',
+            description: 'Para encontrarla en la lista, p. ej. «Ponte Vecchio, detalle del agua».',
+            validation: { isRequired: true },
+          },
+          slug: {
+            label: 'Nombre del archivo',
+            validation: {
+              pattern: {
+                regex: /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/,
+                message: 'Solo letras sin tildes, números y guiones, sin espacios.',
+              },
+            },
+          },
+        }),
+        imagen: fields.image({
+          label: 'Foto',
+          directory: 'src/assets/multimedia',
+          publicPath: '../../assets/multimedia/',
+          validation: { isRequired: true },
+        }),
+        alt: fields.text({
+          label: 'Descripción de la imagen (texto alternativo)',
+          description: 'Qué se ve en la foto, para quien no la ve. Si se deja vacío, se construye con el título.',
+        }),
+        obra: fields.relationship({
+          label: 'Obra',
+          description: 'Opcional: la obra con la que tiene que ver esta foto.',
+          collection: 'obras',
+        }),
+        tipo: fields.select({
+          label: 'Tipo',
+          options: [
+            { label: 'Detalle', value: 'detalle' },
+            { label: 'En la pared / ambiente', value: 'ambiente' },
+            { label: 'Reverso', value: 'reverso' },
+            { label: 'Proceso (cómo se hizo)', value: 'proceso' },
+            { label: 'Otra', value: 'otra' },
+          ],
+          defaultValue: 'otra',
+        }),
+        enFicha: fields.checkbox({
+          label: 'Mostrar en la ficha',
+          description:
+            'Si hay obra elegida, la foto aparece en su ficha: las de proceso en «Cómo se hizo» y las demás junto a la foto principal. Desmárcala para guardarla aquí sin publicarla.',
+          defaultValue: true,
+        }),
+        pie: fields.text({
+          label: 'Pie de foto',
+          description: 'Opcional: lo que se lee debajo en la ficha (p. ej. «Prueba de estado»). Si se deja vacío, se usa el tipo.',
+        }),
+        orden: fields.integer({
+          label: 'Orden',
+          description: 'Para ordenar varias fotos de la misma obra: primero los números más bajos.',
+          defaultValue: 100,
+        }),
+      },
+    }), { botonNuevo: 'Subir nueva foto' }),
 
     // ======================= SERIES =======================
     series: collection({

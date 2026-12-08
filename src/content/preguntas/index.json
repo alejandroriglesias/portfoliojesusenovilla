@@ -1,9 +1,9 @@
 {
-  "intro": "Lo que suele preguntar quien se interesa por una obra. Si tu duda no está aquí, escríbeme y te contesto en persona.",
+  "intro": "Lo que suele preguntar quien se interesa por una obra. Si tu duda no está aquí, escríbeme.",
   "preguntas": [
     {
       "pregunta": "¿Cómo puedo comprar una obra?",
-      "respuesta": "No hay tienda online: las obras las vendo yo, directamente. Escríbeme desde la ficha de la obra (botón «Me interesa esta obra») o a mi correo, diciendo cuál te interesa y dónde quieres recibirla.\n\nTe contesto por escrito con la disponibilidad, el precio final con el envío y el plazo de entrega, y la obra queda reservada para ti."
+      "respuesta": "Las obras las vendo yo directamente, sin tienda online. Escríbeme desde la ficha de la obra (botón «Me interesa esta obra») o a mi correo, diciendo cuál te interesa y dónde quieres recibirla.\n\nTe contesto por escrito con la disponibilidad, el precio final con el envío y el plazo de entrega, y la obra queda reservada para ti."
     },
     {
       "pregunta": "¿Cómo se paga?",

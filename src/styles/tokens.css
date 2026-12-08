@@ -46,7 +46,7 @@
   --fs-hero: clamp(64px, 9.5vw, 156px);
   --fs-h2: clamp(44px, 6vw, 88px);
   --fs-label: 13px;
-  --track-label: 0.16em;
+  --track-label: 0.01em;
   --track-tight: -0.015em;
   --radius-pill: 999px;
   --tap: 44px;

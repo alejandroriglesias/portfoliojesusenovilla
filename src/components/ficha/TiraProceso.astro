@@ -23,9 +23,8 @@ const n = (i: number) => String(i + 1).padStart(2, '0');
     <section id="proceso" class="proceso" aria-labelledby="proceso-titulo">
       <div class="proceso__cabeza">
         <div class="proceso__titulos">
-          <p class="etiqueta">{numero} Proceso</p>
           <h2 id="proceso-titulo" class="proceso__h2">
-            Cómo se hizo<span class="acento">.</span>
+            Cómo se hizo
           </h2>
         </div>
         {pasos.length > 1 && (
@@ -94,8 +93,7 @@ const n = (i: number) => String(i + 1).padStart(2, '0');
     align-items: center;
     gap: 10px;
     font-size: 13px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: 0.01em;
     font-weight: 600;
     color: var(--text-soft);
   }

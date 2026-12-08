@@ -1,5 +1,5 @@
 ---
-/** Contacto: bloque a pantalla completa en color de acento, formulario y colofón. */
+/** Contacto: bloque a pantalla completa en color de acento, formulario y datos de contacto. */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FormularioContacto from '../components/FormularioContacto.astro';
 import { getAjustes, usuarioInstagram } from '../lib/ajustes';
@@ -11,17 +11,16 @@ const mailto = emailValido ? `mailto:${a.email}` : undefined;
 const insta = usuarioInstagram(a.instagram);
 
 const datos = [
-  { dt: 'Email', dd: a.email, href: mailto },
+  { dt: 'Correo', dd: a.email, href: mailto },
   { dt: 'Instagram', dd: insta, href: a.instagram ?? undefined, externo: true },
   { dt: 'Taller', dd: a.taller },
   { dt: 'Encargos', dd: a.encargos },
-].filter((x) => x.dd);
+].filter((x) => x.dd && !esMarcador(x.dd));
 ---
 
 <BaseLayout titulo="Contacto" descripcion="Escribe a Jesús Senovilla para consultar la disponibilidad y el precio de una obra, pedir más fotos, visitar el taller o hablar de un encargo.">
   <section class="contacto" aria-labelledby="contacto-h1">
     <div class="contacto__in">
-      <p class="etiqueta contacto__etiqueta">Contacto</p>
       <h1 id="contacto-h1" class="contacto__h1">
         {
           mailto ? (
@@ -29,7 +28,7 @@ const datos = [
               Hablemos
               <br />
               <span class="nowrap">
-                de una obra&nbsp;<span class="flecha" aria-hidden="true">→</span>
+                de una obra
               </span>
             </a>
           ) : (
@@ -44,7 +43,7 @@ const datos = [
       <p class="contacto__texto">Escríbeme para consultar disponibilidad, precios o encargos.</p>
       <div class="contacto__enlaces">
         {mailto ? <a href={mailto}>{a.email}</a> : <span>{a.email}</span>}
-        {a.instagram && <a href={a.instagram} rel="me noopener">Instagram · {insta}</a>}
+        {a.instagram && <a href={a.instagram} rel="me noopener">{insta} en Instagram</a>}
       </div>
     </div>
   </section>
@@ -53,7 +52,7 @@ const datos = [
 
   <section class="colofon" aria-labelledby="colofon-h2">
     <div class="colofon__in">
-      <h2 id="colofon-h2" class="colofon__h2" data-ajustar>Colofón</h2>
+      <h2 id="colofon-h2" class="colofon__h2" data-ajustar>Datos de contacto</h2>
       <dl class="colofon__lista">
         {
           datos.map((x) => (
@@ -162,9 +161,8 @@ const datos = [
   }
   .colofon__fila dt {
     padding: 16px 0;
-    font-size: 12px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font-size: 12.5px;
+    letter-spacing: 0.01em;
     font-weight: 600;
   }
   .colofon__fila dd {

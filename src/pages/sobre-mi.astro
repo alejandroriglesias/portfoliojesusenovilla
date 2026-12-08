@@ -5,7 +5,6 @@
  * 2. Manifiesto: la frase del panel, palabra a palabra al hacer scroll.
  * 3. Biografía (texto del panel) con la firma.
  * 3b. Trayectoria: dónde trabaja, formación, exposiciones y premios (solo si están en el panel).
- * 4. En cifras: datos que salen del propio catálogo (obras, técnicas, años).
  * 5. En el taller: fotos del panel (solo si las hay).
  * 6. Las tres técnicas, que llevan a Técnicas.
  * 7. Una selección de obra, alternando técnicas.
@@ -17,19 +16,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Prosa from '../components/Prosa.astro';
 import Firma from '../components/marca/Firma.astro';
 import TiraObras from '../components/obra/TiraObras.astro';
-import { getSobreMi, getObras, getTecnicas, getObrasDeTecnica, slugTecnica, esMarcador } from '../lib/contenido';
+import { getSobreMi, getTecnicas, getObrasDeTecnica, esMarcador } from '../lib/contenido';
 import { paletaDe } from '../lib/portada';
 import { getAjustes, usuarioInstagram } from '../lib/ajustes';
 
 const sobreMi = await getSobreMi();
 const d = sobreMi.data;
 const { Content: Bio } = await render(sobreMi);
-const tieneBio = !!sobreMi.body?.trim();
+const tieneBio = !!sobreMi.body?.trim() && !esMarcador(sobreMi.body.trim());
 const ajustes = await getAjustes();
 
-const obras = await getObras();
 const principales = await getTecnicas('principal');
-const subtecnicas = await getTecnicas('grabado');
 
 // ---- Trayectoria (campos opcionales del panel) ----
 const ok = (v?: string) => (v && !esMarcador(v) ? v : undefined);
@@ -39,24 +36,6 @@ const formacion = porAnio(d.formacion.filter((f) => ok(f.titulo) || ok(f.centro)
 const exposiciones = porAnio(d.exposiciones.filter((e) => ok(e.titulo)));
 const premios = porAnio(d.premios.filter((p) => ok(p.nombre)));
 const hayTrayectoria = !!lugar || formacion.length > 0 || exposiciones.length > 0 || premios.length > 0;
-
-// ---- En cifras (todo sale del catálogo) ----
-const anios = obras.map((o) => o.data.anio).filter((a): a is number => !!a);
-const desde = anios.length ? Math.min(...anios) : undefined;
-const hasta = anios.length ? Math.max(...anios) : undefined;
-const subsConObra = subtecnicas.filter((s) => obras.some((o) => slugTecnica(o) === s.id)).length;
-const nombresTecnicas = principales
-  .map((t) => t.data.nombre.toLowerCase())
-  .join(', ')
-  .replace(/, ([^,]*)$/, ' y $1');
-const cifras = [
-  { n: obras.length, texto: 'obras en el catálogo' },
-  { n: principales.length, texto: `técnicas: ${nombresTecnicas}` },
-  ...(subsConObra > 0 ? [{ n: subsConObra, texto: 'técnicas de grabado con obra' }] : []),
-  ...(desde && hasta && hasta > desde
-    ? [{ n: hasta - desde + 1, texto: `años de obra fechada, de ${desde} a ${hasta}` }]
-    : []),
-];
 
 // ---- Las tres técnicas ----
 const grupos = await Promise.all(principales.map((t) => getObrasDeTecnica(t.id)));
@@ -87,7 +66,7 @@ for (let i = 0; seleccion.length < 9 && grupos.some((g) => g[i]); i++) {
 }
 
 // ---- Manifiesto palabra a palabra ----
-const palabras = (d.frase ?? '').trim().split(/\s+/).filter(Boolean);
+const palabras = esMarcador(d.frase) ? [] : (d.frase ?? '').trim().split(/\s+/).filter(Boolean);
 
 // ---- Contacto ----
 const emailValido = !!ajustes.email && !esMarcador(ajustes.email) && ajustes.email.includes('@');
@@ -105,14 +84,12 @@ const hrefContacto = emailValido ? `mailto:${ajustes.email}` : '/contacto';
   <section class="hero" aria-labelledby="sobre-h1">
     <div class="hero__in">
       <div class="hero__texto">
-        <p class="eti"><span class="punto" aria-hidden="true"></span>Sobre mí</p>
         <h1 id="sobre-h1" class="hero__nombre">
           <span class="hero__linea">Jesús</span>
-          <span class="hero__linea">Senovilla<span class="acento">.</span></span>
+          <span class="hero__linea">Senovilla</span>
         </h1>
         <p class="hero__oficio">Pintor y grabador</p>
-        <p class="hero__tecnicas">Óleo · Acuarela · Grabado</p>
-        <a class="hero__seguir" href="#manifiesto">Seguir leyendo <span aria-hidden="true">↓</span></a>
+        <p class="hero__tecnicas">Óleo, acuarela y grabado</p>
       </div>
 
       <figure class="hero__retrato">
@@ -142,9 +119,8 @@ const hrefContacto = emailValido ? `mailto:${ajustes.email}` : '/contacto';
   <!-- 2. Manifiesto -->
   {
     palabras.length > 0 && (
-      <section id="manifiesto" class="manifiesto" aria-label="Manifiesto">
+      <section id="manifiesto" class="manifiesto" aria-label="Cómo trabajo">
         <div class="manifiesto__in">
-          <p class="eti">Manifiesto</p>
           <p class="manifiesto__frase">
             {palabras.map((w) => (
               <>
@@ -246,25 +222,6 @@ const hrefContacto = emailValido ? `mailto:${ajustes.email}` : '/contacto';
     )
   }
 
-  <!-- 4. En cifras -->
-  <section class="cifras" aria-labelledby="cifras-h2">
-    <div class="cifras__in">
-      <h2 id="cifras-h2" class="eti">En cifras</h2>
-      <dl class="cifras__lista">
-        {
-          cifras.map((c) => (
-            <div class="cifra">
-              <dt class="cifra__texto">{c.texto}</dt>
-              <dd class="cifra__n" data-contar={c.n}>
-                {c.n}
-              </dd>
-            </div>
-          ))
-        }
-      </dl>
-    </div>
-  </section>
-
   <!-- 5. En el taller (solo si hay fotos en el panel) -->
   {
     d.taller.length > 0 && (
@@ -297,8 +254,8 @@ const hrefContacto = emailValido ? `mailto:${ajustes.email}` : '/contacto';
   <section class="tecs" aria-labelledby="tecs-h2">
     <div class="tecs__in">
       <div class="tecs__cabeza">
-        <h2 id="tecs-h2" class="tecs__titulo">Tres técnicas<span class="acento">.</span></h2>
-        <a class="enlace" href="/tecnicas">Conocer las técnicas <span aria-hidden="true">→</span></a>
+        <h2 id="tecs-h2" class="tecs__titulo">Tres técnicas</h2>
+        <a class="enlace" href="/tecnicas">Conocer las técnicas</a>
       </div>
       <ul class="tecs__lista" role="list">
         {
@@ -342,8 +299,7 @@ const hrefContacto = emailValido ? `mailto:${ajustes.email}` : '/contacto';
     <div class="contacto__in">
       <h2 id="contacto-h2" class="eti">Contacto</h2>
       <a class="contacto__titulo" href={hrefContacto}>
-        <span>¿Hablamos<span class="acento">?</span></span>
-        <span class="contacto__flecha" aria-hidden="true">→</span>
+        <span>¿Hablamos?</span>
       </a>
       <ul class="contacto__datos" role="list">
         {
@@ -391,9 +347,8 @@ const hrefContacto = emailValido ? `mailto:${ajustes.email}` : '/contacto';
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font: 600 12px/1 var(--font-body);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font: 600 13px/1.3 var(--font-body);
+    letter-spacing: 0.01em;
     color: var(--muted);
   }
   .punto {
@@ -459,33 +414,9 @@ const hrefContacto = emailValido ? `mailto:${ajustes.email}` : '/contacto';
   }
   .hero__tecnicas {
     margin: 0;
-    font: 600 12px/1 var(--font-body);
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
+    font: 600 13px/1.3 var(--font-body);
+    letter-spacing: 0.01em;
     color: var(--muted);
-  }
-  .hero__seguir {
-    margin-top: 18px;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: var(--tap);
-    padding: 0 20px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-pill);
-    font: 600 13px/1 var(--font-body);
-    letter-spacing: 0.06em;
-    color: var(--ink);
-    text-decoration: none;
-    transition:
-      background 0.3s ease,
-      color 0.3s ease,
-      border-color 0.3s ease;
-  }
-  .hero__seguir:hover {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--paper);
   }
   .hero__retrato {
     position: relative;
@@ -640,47 +571,6 @@ const hrefContacto = emailValido ? `mailto:${ajustes.email}` : '/contacto';
     color: var(--muted);
   }
 
-  /* ---------- 4. En cifras ---------- */
-  .cifras {
-    background: var(--textura), var(--paper);
-    padding: 0 var(--gutter) clamp(80px, 10vw, 140px);
-  }
-  .cifras__in {
-    max-width: var(--container);
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-    padding-top: clamp(48px, 5vw, 72px);
-    border-top: 1px solid var(--line);
-  }
-  .cifras__lista {
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-    gap: 32px;
-  }
-  .cifra {
-    display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
-    gap: 12px;
-  }
-  .cifra__n {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(64px, 7.5vw, 120px);
-    line-height: 0.9;
-    letter-spacing: -0.01em;
-    font-variant-numeric: lining-nums tabular-nums;
-  }
-  .cifra__texto {
-    max-width: 22ch;
-    font-size: 15px;
-    line-height: 1.45;
-    color: var(--text-soft);
-  }
-
   /* ---------- 5. En el taller ---------- */
   .taller {
     background: var(--textura), var(--paper);
@@ -796,9 +686,8 @@ const hrefContacto = emailValido ? `mailto:${ajustes.email}` : '/contacto';
   }
   .tec__n {
     margin-top: 4px;
-    font: 600 11px/1 var(--font-body);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font: 600 13px/1.3 var(--font-body);
+    letter-spacing: 0.01em;
     color: var(--muted);
   }
   .tec:focus-visible {
@@ -853,14 +742,6 @@ const hrefContacto = emailValido ? `mailto:${ajustes.email}` : '/contacto';
     color: var(--ink);
     text-decoration: none;
   }
-  .contacto__flecha {
-    display: inline-block;
-    font-size: 0.55em;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .contacto__titulo:hover .contacto__flecha {
-    transform: translateX(14px);
-  }
   .contacto__datos {
     grid-area: datos;
     margin: 0;
@@ -881,9 +762,8 @@ const hrefContacto = emailValido ? `mailto:${ajustes.email}` : '/contacto';
     text-underline-offset: 3px;
   }
   .contacto__eti {
-    font: 600 11px/1 var(--font-body);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font: 600 13px/1.3 var(--font-body);
+    letter-spacing: 0.01em;
     color: var(--muted);
   }
 
@@ -902,12 +782,6 @@ const hrefContacto = emailValido ? `mailto:${ajustes.email}` : '/contacto';
         animation-timeline: view();
         animation-range: cover 8% cover 38%;
       }
-      .tec,
-      .cifra {
-        animation: subir linear both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 25%;
-      }
     }
   }
   @keyframes paralaje {
@@ -924,13 +798,6 @@ const hrefContacto = emailValido ? `mailto:${ajustes.email}` : '/contacto';
     }
     to {
       opacity: 1;
-    }
-  }
-  @keyframes subir {
-    from {
-      opacity: 0;
-      transform: translateY(36px);
-      animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
     }
   }
 
@@ -971,39 +838,9 @@ const hrefContacto = emailValido ? `mailto:${ajustes.email}` : '/contacto';
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero__seguir,
-    .tec__marco img,
-    .contacto__flecha {
+    .tec__marco img {
       transition: none;
     }
   }
 </style>
 
-<script>
-  // Las cifras cuentan desde cero al entrar en pantalla (no con movimiento reducido).
-  const cifras = document.querySelectorAll<HTMLElement>('[data-contar]');
-  if (cifras.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const contar = (el: HTMLElement) => {
-      const meta = Number(el.dataset.contar);
-      if (!meta) return;
-      const t0 = performance.now();
-      const dur = 1400;
-      const paso = (t: number) => {
-        const p = Math.min(1, (t - t0) / dur);
-        el.textContent = String(Math.round(meta * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) requestAnimationFrame(paso);
-      };
-      requestAnimationFrame(paso);
-    };
-    const obs = new IntersectionObserver(
-      (entradas) =>
-        entradas.forEach((e) => {
-          if (!e.isIntersecting) return;
-          obs.unobserve(e.target);
-          contar(e.target as HTMLElement);
-        }),
-      { threshold: 0.6 }
-    );
-    cifras.forEach((c) => obs.observe(c));
-  }
-</script>

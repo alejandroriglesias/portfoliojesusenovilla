@@ -30,7 +30,6 @@ const apartados = headings.filter((h) => h.depth === 2);
 <BaseLayout titulo={d.titulo} descripcion={d.resumen ? recortar(d.resumen.replace(/\s+/g, ' '), 158) : undefined}>
   <article class="legal">
     <header class="legal__cabeza">
-      <p class="legal__eti"><span class="punto" aria-hidden="true"></span>Información legal</p>
       <h1 class="legal__titulo">{d.titulo}</h1>
       {d.resumen && <p class="legal__resumen">{d.resumen}</p>}
       <p class="legal__fecha">
@@ -97,9 +96,8 @@ const apartados = headings.filter((h) => h.depth === 2);
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font: 600 12px/1 var(--font-body);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font: 600 12.5px/1 var(--font-body);
+    letter-spacing: 0.01em;
     color: var(--muted);
   }
   .punto {
@@ -153,9 +151,8 @@ const apartados = headings.filter((h) => h.depth === 2);
   }
   .legal__nav-eti {
     margin: 0 0 10px;
-    font: 600 11px/1 var(--font-body);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font: 600 12.5px/1 var(--font-body);
+    letter-spacing: 0.01em;
     color: var(--muted);
   }
   .legal__nav a {

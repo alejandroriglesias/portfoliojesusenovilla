@@ -34,7 +34,6 @@ const ANCHOS = [320, 480, 720, 960];
 const salas = await Promise.all(
   grupos.map(async (g, gi) => ({
     id: g.tecnica.id,
-    numero: String(gi + 1).padStart(2, '0'),
     nombre: g.tecnica.data.nombre,
     resumen: esMarcador(g.tecnica.data.resumen) ? undefined : g.tecnica.data.resumen,
     piezas: await Promise.all(
@@ -44,7 +43,7 @@ const salas = await Promise.all(
         const img = await getImage({ src: im, widths: [...new Set(anchos)], format: 'webp', quality: 78 });
         const color = (await paletaDe(o))[0];
         // En el grabado, la subtécnica; en el resto, solo el año.
-        const sub = g.etiquetas[i].split(' · ')[1];
+        const sub = o.data.tecnica.discriminant === 'grabado' ? g.etiquetas[i] : undefined;
         return {
           href: `/obra/${o.id}`,
           color,
@@ -54,7 +53,7 @@ const salas = await Promise.all(
           alto: im.height,
           ratio: +(im.width / im.height).toFixed(4),
           titulo: o.data.titulo,
-          meta: [sub, o.data.anio].filter(Boolean).join(' · '),
+          meta: [sub, o.data.anio].filter(Boolean).join(', '),
           alt: o.data.alt ?? o.data.titulo,
           aviso: import.meta.env.DEV && (o.data.ejemplo || !o.data.publicada) ? (o.data.ejemplo ? 'ejemplo' : 'oculta') : undefined,
         };
@@ -70,20 +69,16 @@ const salas = await Promise.all(
       <section class="sala" data-sala={s.id} aria-labelledby={`sala-${s.id}`}>
         <carrusel-sala class="sala__in">
           <header class="sala__cabeza">
-            <p class="sala__n" aria-hidden="true">
-              {s.numero}
-            </p>
             <h2 id={`sala-${s.id}`} class="sala__titulo">
               {s.nombre}
             </h2>
             <div class="sala__lado">
               <p class="sala__cuenta">
-                <span class="punto" aria-hidden="true" />
                 {s.piezas.length} {s.piezas.length === 1 ? 'obra' : 'obras'}
               </p>
               {s.resumen && <p class="sala__resumen">{s.resumen}</p>}
               <a class="sala__enlace" href={`/tecnicas/${s.id}`}>
-                Sobre la técnica <span aria-hidden="true">→</span>
+                Sobre la técnica
               </a>
             </div>
             <div class="sala__flechas" role="group" aria-label={`Recorrer ${s.nombre.toLowerCase()}`}>
@@ -128,11 +123,10 @@ const salas = await Promise.all(
             ))}
             <li class="fin" style={`--i: ${Math.min(s.piezas.length, 8)}`}>
               <a class="fin__enlace" href={`/tecnicas/${s.id}`} draggable="false">
-                <span class="fin__eti">Fin de la sala</span>
                 <span class="fin__titulo">
                   Sobre la técnica
                   <br />
-                  {s.nombre.toLowerCase()} <span aria-hidden="true">→</span>
+                  {s.nombre.toLowerCase()}
                 </span>
               </a>
             </li>
@@ -182,22 +176,12 @@ const salas = await Promise.all(
     padding: 0 var(--margen);
     margin-bottom: clamp(36px, 4.5vw, 64px);
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      'n titulo flechas'
-      '. lado lado';
+      'titulo flechas'
+      'lado lado';
     align-items: end;
     gap: 18px clamp(16px, 2.4vw, 36px);
-  }
-  .sala__n {
-    grid-area: n;
-    align-self: start;
-    margin: 0;
-    padding-top: 0.5em;
-    font: 600 13px/1 var(--font-body);
-    letter-spacing: 0.14em;
-    font-variant-numeric: tabular-nums;
-    color: var(--muted);
   }
   .sala__titulo {
     grid-area: titulo;
@@ -224,9 +208,8 @@ const salas = await Promise.all(
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    font: 600 12px/1 var(--font-body);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font: 600 12.5px/1 var(--font-body);
+    letter-spacing: 0.01em;
     color: var(--ink);
   }
   .punto {
@@ -402,10 +385,9 @@ const salas = await Promise.all(
   }
   .pieza__meta {
     padding-left: 14px;
-    font-size: 10.5px;
+    font-size: 12.5px;
     font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: 0.01em;
     color: var(--muted);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -471,12 +453,6 @@ const salas = await Promise.all(
     background: var(--ink);
     color: var(--paper);
   }
-  .fin__eti {
-    font: 600 11px/1 var(--font-body);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    opacity: 0.7;
-  }
   .fin__titulo {
     font-family: var(--font-display);
     font-weight: 800;
@@ -536,9 +512,8 @@ const salas = await Promise.all(
     transform: translateX(calc(var(--avance, 0) * (1 / var(--visible, 0.3) - 1) * 100%));
   }
   .progreso__pista {
-    font: 600 11px/1 var(--font-body);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font: 600 12.5px/1 var(--font-body);
+    letter-spacing: 0.01em;
     color: var(--muted);
     white-space: nowrap;
   }
@@ -562,14 +537,13 @@ const salas = await Promise.all(
     .sala__cabeza {
       grid-template-columns: auto minmax(0, 1fr);
       grid-template-areas:
-        'n titulo'
-        'lado lado';
+        'titulo'
+        'lado';
       gap: 14px 16px;
     }
     .sala__flechas {
       display: none;
     }
-    /* «Grabado»/«Acuarela» ≈ 2,9em en Instrument Serif: caben de sobra junto al número */
     .sala__titulo {
       font-size: clamp(44px, 15vw, 72px);
     }

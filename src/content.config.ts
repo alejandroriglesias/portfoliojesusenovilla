@@ -172,6 +172,23 @@ const obras = defineCollection({
     }),
 });
 
+// Biblioteca de fotos (panel → Multimedia). Las que tienen obra y «Mostrar en la
+// ficha» salen en la ficha de esa obra (ver getMultimediaDeObra).
+const multimedia = defineCollection({
+  loader: glob({ pattern: '**/*.{yaml,yml}', base: './src/content/multimedia' }),
+  schema: ({ image }) =>
+    z.object({
+      titulo: z.string(),
+      imagen: image(),
+      alt: textoOpcional,
+      obra: z.string().nullish(),
+      tipo: z.enum(['detalle', 'ambiente', 'reverso', 'proceso', 'otra']).default('otra'),
+      enFicha: z.boolean().default(true),
+      pie: textoOpcional,
+      orden: z.number().nullish().transform((v) => v ?? 100),
+    }),
+});
+
 const tecnicas = defineCollection({
   loader: glob({ pattern: '**/*.mdoc', base: './src/content/tecnicas' }),
   schema: ({ image }) =>
@@ -233,4 +250,4 @@ const legal = defineCollection({
   }),
 });
 
-export const collections = { obras, series, tecnicas, sobreMi, legal };
+export const collections = { obras, multimedia, series, tecnicas, sobreMi, legal };

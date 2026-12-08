@@ -97,7 +97,6 @@ const capitulos = await Promise.all(
     };
   })
 );
-const nn = (n: number) => String(n).padStart(2, '0');
 ---
 
 <BaseLayout
@@ -106,10 +105,7 @@ const nn = (n: number) => String(n).padStart(2, '0');
 >
   <section class="cabeza" aria-labelledby="tecnicas-h1">
     <div class="cabeza__in">
-      <p class="cabeza__eti">
-        <span class="punto" aria-hidden="true"></span>{nn(capitulos.length)} técnicas · {total} obras
-      </p>
-      <h1 id="tecnicas-h1" class="cabeza__titulo">Técnicas<span class="acento">.</span></h1>
+      <h1 id="tecnicas-h1" class="cabeza__titulo">Técnicas</h1>
       <p class="cabeza__intro">
         Pinto al óleo y a la acuarela, y grabo sobre planchas de cobre y zinc. Aquí cuento cómo trabajo en cada
         técnica y qué obras han salido de ella.
@@ -134,11 +130,10 @@ const nn = (n: number) => String(n).padStart(2, '0');
             )}
             <span class="panel__velo" aria-hidden="true" />
             <span class="panel__texto">
-              <span class="panel__n">{c.n}</span>
               <span class="panel__nombre">{c.nombre}</span>
               {c.lema && <span class="panel__lema">{c.lema}</span>}
               <span class="panel__cuenta">
-                {c.obras} obras{c.rango && ` · ${c.rango}`}
+                {c.obras} obras{c.rango && `, ${c.rango}`}
                 <span class="panel__flecha" aria-hidden="true">
                   ↓
                 </span>
@@ -155,16 +150,12 @@ const nn = (n: number) => String(n).padStart(2, '0');
       <section id={c.id} class:list={['capitulo', `capitulo--${c.tono}`, { 'tema-claro': c.tono === 'tinta' }]} aria-labelledby={`cap-${c.id}`}>
         <div class="capitulo__in">
           <header class="capitulo__cabeza">
-            <p class="capitulo__n">
-              {c.n} / {nn(capitulos.length)}
-            </p>
             <h2 id={`cap-${c.id}`} class="capitulo__titulo">
               {c.nombre}
             </h2>
             {c.lema && <p class="capitulo__lema">{c.lema}</p>}
             <p class="capitulo__datos">
-              <span class="punto" aria-hidden="true" />
-              {c.obras} obras{c.rango && ` · ${c.rango}`}
+              {c.obras} obras{c.rango && `, ${c.rango}`}
             </p>
           </header>
 
@@ -242,9 +233,6 @@ const nn = (n: number) => String(n).padStart(2, '0');
                 <a class="boton-cap" href={`/tecnicas/${c.id}`}>
                   <span class="punto" aria-hidden="true" />
                   Ver las {c.obras} obras
-                  <span class="flecha" aria-hidden="true">
-                    →
-                  </span>
                 </a>
               </div>
             </div>
@@ -261,18 +249,6 @@ const nn = (n: number) => String(n).padStart(2, '0');
       </section>
     ))
   }
-
-  <section class="cierre" aria-label="Seguir">
-    <div class="cierre__in">
-      <p class="cierre__titulo">¿Te interesa alguna obra<span class="acento">?</span></p>
-      <div class="cierre__acciones">
-        <a class="boton-cap" href="/obra">
-          <span class="punto" aria-hidden="true"></span>Ver toda la obra <span class="flecha" aria-hidden="true">→</span>
-        </a>
-        <a class="cierre__enlace" href="/contacto">Escríbeme</a>
-      </div>
-    </div>
-  </section>
 </BaseLayout>
 
 <style>
@@ -305,21 +281,9 @@ const nn = (n: number) => String(n).padStart(2, '0');
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
     grid-template-areas:
-      'eti eti'
       'titulo intro';
     align-items: end;
     gap: 20px clamp(24px, 4vw, 64px);
-  }
-  .cabeza__eti {
-    grid-area: eti;
-    margin: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font: 600 12px/1 var(--font-body);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted);
   }
   .cabeza__titulo {
     grid-area: titulo;
@@ -381,11 +345,9 @@ const nn = (n: number) => String(n).padStart(2, '0');
     flex-direction: column;
     gap: 8px;
   }
-  .panel__n,
   .panel__cuenta {
-    font: 600 11px/1 var(--font-body);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font: 600 13px/1 var(--font-body);
+    letter-spacing: 0.01em;
     color: rgba(250, 250, 248, 0.85);
   }
   .panel__nombre {
@@ -488,7 +450,6 @@ const nn = (n: number) => String(n).padStart(2, '0');
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      'n n'
       'titulo titulo'
       'lema datos';
     align-items: end;
@@ -497,17 +458,12 @@ const nn = (n: number) => String(n).padStart(2, '0');
     margin-bottom: clamp(40px, 5vw, 72px);
     border-bottom: 1px solid var(--c-linea);
   }
-  .capitulo__n,
   .capitulo__datos,
   .bloque__eti {
     margin: 0;
-    font: 600 11px/1.3 var(--font-body);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font: 600 13px/1.3 var(--font-body);
+    letter-spacing: 0.01em;
     color: var(--c-tenue);
-  }
-  .capitulo__n {
-    grid-area: n;
   }
   .capitulo__titulo {
     grid-area: titulo;
@@ -696,45 +652,6 @@ const nn = (n: number) => String(n).padStart(2, '0');
     margin-top: clamp(56px, 7vw, 104px);
   }
 
-  /* ---------- Cierre ---------- */
-  .cierre {
-    background: var(--textura), var(--paper);
-    padding: clamp(80px, 10vw, 140px) var(--gutter);
-  }
-  .cierre__in {
-    max-width: var(--container);
-    margin: 0 auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 28px 48px;
-  }
-  .cierre__titulo {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(48px, 7vw, 112px);
-    line-height: 0.95;
-    letter-spacing: -0.01em;
-  }
-  .cierre__acciones {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 16px 28px;
-  }
-  .cierre__enlace {
-    font: 600 14px/1.4 var(--font-body);
-    color: var(--ink);
-    text-decoration: none;
-    background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 100% 1px;
-    transition: background-size 0.5s var(--ease-out);
-  }
-  .cierre__enlace:hover {
-    background-position: right bottom;
-    background-size: 0 1px;
-  }
-
   /* ---------- Entradas al hacer scroll ---------- */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
@@ -777,7 +694,6 @@ const nn = (n: number) => String(n).padStart(2, '0');
     .cabeza__in {
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
-        'eti'
         'titulo'
         'intro';
     }
@@ -796,7 +712,6 @@ const nn = (n: number) => String(n).padStart(2, '0');
     .capitulo__cabeza {
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
-        'n'
         'titulo'
         'lema'
         'datos';

@@ -48,7 +48,7 @@ const piezas = await Promise.all(
       sizes: `(max-width: 640px) ${Math.round(ratio * 34)}vh, ${Math.round(ratio * 46)}vh`,
       ratio: +ratio.toFixed(4),
       titulo: o.data.titulo,
-      meta: [etiquetas[i], o.data.anio].filter(Boolean).join(' · '),
+      meta: [etiquetas[i], o.data.anio].filter(Boolean).join(', '),
       alt: o.data.alt ?? o.data.titulo,
     };
   })
@@ -123,10 +123,10 @@ const legales = (await getCollection('legal')).sort((a, b) => a.data.orden - b.d
     <div class="deriva__velo" aria-hidden="true"></div>
 
     <h1 id="deriva-titulo" class="deriva__nombre" data-ajustar><span>Jesús</span> <span>Senovilla</span></h1>
-    <p class="deriva__lema" aria-hidden="true">Óleo · Acuarela · Grabado</p>
+    <p class="deriva__lema" aria-hidden="true">Óleo, acuarela y grabado</p>
     <!-- Llamada a la acción: entrar en la obra o escribir por una obra -->
     <div class="deriva__cta">
-      <a class="deriva__boton deriva__boton--lleno" href="/obra">Ver la obra <span aria-hidden="true">→</span></a>
+      <a class="deriva__boton deriva__boton--lleno" href="/obra">Ver la obra</a>
       <a class="deriva__boton" href="/contacto#formulario">Me interesa una obra</a>
     </div>
 
@@ -139,7 +139,6 @@ const legales = (await getCollection('legal')).sort((a, b) => a.data.orden - b.d
         {
           aviso && (
             <p class="deriva__aviso">
-              <span class="punto" aria-hidden="true" />
               {aviso}
             </p>
           )
@@ -303,10 +302,9 @@ const legales = (await getCollection('legal')).sort((a, b) => a.data.orden - b.d
   }
   .pieza__meta {
     padding-left: 14px;
-    font-size: 10.5px;
+    font-size: 12.5px;
     font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: 0.01em;
     color: var(--muted);
   }
   .pieza:hover .pieza__titulo,
@@ -379,10 +377,10 @@ const legales = (await getCollection('legal')).sort((a, b) => a.data.orden - b.d
     top: calc(50% + clamp(56px, calc((100vw - 2 * var(--gutter)) * 0.66 / 4.95), 300px) * 0.42);
     margin: 0;
     text-align: center;
-    font-size: 13px;
-    letter-spacing: 0.32em;
-    text-transform: uppercase;
-    font-weight: 600;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
     color: #fff;
     mix-blend-mode: difference;
     pointer-events: none;
@@ -461,11 +459,10 @@ const legales = (await getCollection('legal')).sort((a, b) => a.data.orden - b.d
     max-width: 42ch;
     margin: 0;
     padding-left: 18px;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
     line-height: 1.55;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    letter-spacing: 0.01em;
     color: var(--ink);
   }
   .deriva__aviso .punto {
@@ -503,10 +500,9 @@ const legales = (await getCollection('legal')).sort((a, b) => a.data.orden - b.d
     display: inline-flex;
     align-items: center;
     min-height: 32px;
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: 0.01em;
     color: var(--ink);
     text-decoration: none;
     background: linear-gradient(currentColor, currentColor) no-repeat right 75% / 0 1px;
@@ -534,10 +530,9 @@ const legales = (await getCollection('legal')).sort((a, b) => a.data.orden - b.d
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: 0.01em;
     color: #fff;
     mix-blend-mode: difference;
     white-space: nowrap;
@@ -631,15 +626,14 @@ const legales = (await getCollection('legal')).sort((a, b) => a.data.orden - b.d
       white-space: nowrap;
     }
     .deriva__aviso {
-      font-size: 11px;
+      font-size: 12.5px;
     }
     .deriva__lema {
-      letter-spacing: 0.2em;
-      font-size: 11px;
+      font-size: 15px;
     }
     .deriva__pista {
       bottom: calc(100% + 6px);
-      font-size: 11px;
+      font-size: 12.5px;
     }
   }
 </style>

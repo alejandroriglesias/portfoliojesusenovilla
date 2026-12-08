@@ -21,7 +21,7 @@ export const GET: APIRoute = async () => {
       return {
         t: o.data.titulo,
         u: `/obra/${o.id}`,
-        m: [tecnica, o.data.anio].filter(Boolean).join(' · '),
+        m: [tecnica, o.data.anio].filter(Boolean).join(', '),
         d: o.data.alt ?? '',
         i: mini.src,
         ...(o.data.destacada ? { x: 1 } : {}),
@@ -35,7 +35,7 @@ export const GET: APIRoute = async () => {
     .map((t) => ({
       t: t.data.nombre,
       u: t.data.grupo === 'principal' ? `/tecnicas#${t.id}` : `/tecnicas/${t.id}`,
-      m: `${t.data.grupo === 'principal' ? 'Técnica' : 'Grabado'} · ${cuenta(t.id)} obras`,
+      m: `${t.data.grupo === 'principal' ? 'Técnica' : 'Técnica de grabado'}, ${cuenta(t.id)} obras`,
       d: [t.data.lema, t.data.resumen].filter((x) => x && !esMarcador(x)).join(' '),
       n: cuenta(t.id),
     }))

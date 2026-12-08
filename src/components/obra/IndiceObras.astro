@@ -50,7 +50,7 @@ const filas = await Promise.all(
             <span class="fila__titulo">{f.obra.data.titulo}</span>
             <span class="fila__meta">
               {f.etiqueta}
-              {f.obra.data.anio && ` · ${f.obra.data.anio}`}
+              {f.obra.data.anio && `, ${f.obra.data.anio}`}
               {import.meta.env.DEV && (f.obra.data.ejemplo || !f.obra.data.publicada) && <span class="fila__ejemplo"> · {f.obra.data.ejemplo ? 'ejemplo' : 'oculta'}</span>}
             </span>
             <span class="fila__flecha" aria-hidden="true">→</span>
@@ -144,9 +144,8 @@ const filas = await Promise.all(
     transition: transform 0.3s ease;
   }
   .fila__meta {
-    font: 600 11px/1.3 var(--font-body);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font: 600 12.5px/1.3 var(--font-body);
+    letter-spacing: 0.01em;
     color: var(--muted);
     text-align: right;
     white-space: nowrap;

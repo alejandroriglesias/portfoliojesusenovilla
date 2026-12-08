@@ -47,8 +47,8 @@ const jsonLd = Astro.site
         <li><span aria-current="page">{s.titulo}</span></li>
       </ol>
     </nav>
-    <p class="etiqueta">Serie · {obras.length} {obras.length === 1 ? 'obra' : 'obras'}</p>
-    <h1 id="serie-h1" class="cab__h1">{s.titulo}<span class="acento">.</span></h1>
+    <p class="etiqueta">Serie de {obras.length} {obras.length === 1 ? 'obra' : 'obras'}</p>
+    <h1 id="serie-h1" class="cab__h1">{s.titulo}</h1>
     {entradilla && <p class="cab__entradilla">{entradilla}</p>}
     {
       tieneTexto && (

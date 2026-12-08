@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "panel": "astro dev --config astro.panel.config.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
