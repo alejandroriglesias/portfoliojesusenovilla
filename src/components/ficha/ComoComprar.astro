@@ -4,7 +4,7 @@
  * A la izquierda, una nota en primera persona con el botón para escribir, el
  * correo a la vista y la firma. A la derecha, las dudas que tendría quien
  * compra, con sus palabras: cómo se compra, más fotos, verla en el taller,
- * cómo y cuándo se paga (transferencia o Bizum), cómo llega y la devolución.
+ * cómo y cuándo se paga (transferencia o Bizum) y cómo llega.
  * Todo sale de las condiciones de venta; nada de iconos ni pasos numerados.
  * No se muestra en obras vendidas o que no están a la venta.
  */
@@ -80,13 +80,6 @@ const { titulo, hrefConsulta, email, envio, taller } = Astro.props;
           <dt>¿Cómo llega a casa?</dt>
           <dd>
             {envio ?? 'Cuando recibo el pago, embalo la obra con cuidado y la envío. Te paso el número de seguimiento para que sepas en todo momento dónde está.'}
-          </dd>
-        </div>
-        <div class="duda">
-          <dt>¿Y si al tenerla delante no me convence?</dt>
-          <dd>
-            Tienes 14 días desde que la recibes para devolverla, sin dar explicaciones, y te devuelvo lo que pagaste. Solo
-            corre de tu cuenta el envío de vuelta. No se aplica a los encargos hechos a medida.
           </dd>
         </div>
       </dl>

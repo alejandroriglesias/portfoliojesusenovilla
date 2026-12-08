@@ -100,6 +100,19 @@ export async function etiquetaTecnica(obra: Obra) {
   return principal?.data.nombre ?? t.discriminant;
 }
 
+/**
+ * Obra que representa una técnica (Técnicas → «Obra representativa» en el
+ * panel); si no hay, la destacada o la primera. La usan Técnicas y Sobre mí.
+ */
+export function obraRepresentativa(tecnica: Tecnica, obras: Obra[]) {
+  const elegida = tecnica.data.obra ? obras.find((o) => o.id === tecnica.data.obra) : undefined;
+  return elegida ?? obras.find((o) => o.data.destacada) ?? obras[0];
+}
+
+/** Imagen de una técnica: la suya del panel o la de su obra; en grabado, mejor la plancha. */
+export function imagenDeTecnica(tecnica: Tecnica, rep?: Obra) {
+  return tecnica.data.imagen ?? (tecnica.id === 'grabado' ? rep?.data.imagenPlancha : null) ?? rep?.data.imagen;
+}
 
 export async function getSobreMi() {
   const e = await getEntry('sobreMi', 'index');

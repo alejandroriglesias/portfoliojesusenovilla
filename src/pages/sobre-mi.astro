@@ -16,7 +16,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Prosa from '../components/Prosa.astro';
 import Firma from '../components/marca/Firma.astro';
 import TiraObras from '../components/obra/TiraObras.astro';
-import { getSobreMi, getTecnicas, getObrasDeTecnica, esMarcador } from '../lib/contenido';
+import {
+  getSobreMi,
+  getTecnicas,
+  getObrasDeTecnica,
+  esMarcador,
+  obraRepresentativa,
+  imagenDeTecnica,
+} from '../lib/contenido';
 import { paletaDe } from '../lib/portada';
 import { getAjustes, usuarioInstagram } from '../lib/ajustes';
 
@@ -42,9 +49,10 @@ const grupos = await Promise.all(principales.map((t) => getObrasDeTecnica(t.id))
 const tecnicas = await Promise.all(
   principales.map(async (t, i) => {
     const os = grupos[i];
-    const rep = os.find((o) => o.data.destacada) ?? os[0];
+    // La misma obra e imagen que en la página Técnicas.
+    const rep = obraRepresentativa(t, os);
     const color = rep ? (await paletaDe(rep))[0] : undefined;
-    const im = t.data.imagen ?? (t.id === 'grabado' ? rep?.data.imagenPlancha : null) ?? rep?.data.imagen;
+    const im = imagenDeTecnica(t, rep);
     const img = im
       ? await getImage({ src: im, widths: [360, 540, 720].filter((w) => w <= im.width), format: 'webp', quality: 78 })
       : undefined;

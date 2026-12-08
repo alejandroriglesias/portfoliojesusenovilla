@@ -15,7 +15,15 @@ import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DetalleObra from '../../components/ficha/DetalleObra.astro';
 import TiraObras from '../../components/obra/TiraObras.astro';
-import { getObras, getObrasDeTecnica, getTecnicas, esMarcador, slugTecnica } from '../../lib/contenido';
+import {
+  getObras,
+  getObrasDeTecnica,
+  getTecnicas,
+  esMarcador,
+  slugTecnica,
+  obraRepresentativa,
+  imagenDeTecnica,
+} from '../../lib/contenido';
 import { paletaDe } from '../../lib/portada';
 
 const principales = await getTecnicas('principal');
@@ -27,14 +35,11 @@ const TONOS: Record<string, 'banda' | 'papel' | 'tinta'> = { oleo: 'banda', acua
 const capitulos = await Promise.all(
   principales.map(async (t, i) => {
     const obras = await getObrasDeTecnica(t.id);
-    // La elegida en el panel (Técnicas → Obra representativa); si no, la destacada o la primera.
-    const rep =
-      (t.data.obra && obras.find((o) => o.id === t.data.obra)) || obras.find((o) => o.data.destacada) || obras[0];
+    const rep = obraRepresentativa(t, obras);
     const color = rep ? (await paletaDe(rep))[0] : undefined;
 
-    // Panel de la cabecera: la imagen de la técnica (panel) o la de la obra
-    // representativa; en grabado, mejor la plancha (se ve el grabado en sí).
-    const imgPanel = t.data.imagen ?? (t.id === 'grabado' ? rep?.data.imagenPlancha : null) ?? rep?.data.imagen;
+    // Panel de la cabecera (la misma imagen que en Sobre mí).
+    const imgPanel = imagenDeTecnica(t, rep);
     const panel = imgPanel
       ? await getImage({ src: imgPanel, widths: [480, 720, 960].filter((w) => w <= imgPanel.width), format: 'webp', quality: 80 })
       : undefined;
